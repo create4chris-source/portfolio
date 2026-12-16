@@ -3,7 +3,7 @@
 import type { PresetName, ThemeName } from "@/lib/config/types";
 import { THEME_STORAGE_KEY, THEMES } from "@/lib/themes";
 import { cn, withBase } from "@/lib/utils";
-import { Check, Palette } from "lucide-react";
+import { Check, Palette, SquarePen } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -103,6 +103,13 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
                   </li>
                 ))}
               </ul>
+              <a
+                href={withBase("/builder")}
+                className="mt-2 flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-accent"
+              >
+                <SquarePen className="size-4" aria-hidden="true" />
+                Make your config file
+              </a>
             </div>
           )}
           {showThemes && (

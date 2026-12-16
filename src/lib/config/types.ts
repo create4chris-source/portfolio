@@ -29,46 +29,18 @@ export type PresetName = (typeof PRESET_NAMES)[number];
 export type ColorMode = "light" | "dark" | "system";
 
 /** Brand and contact icons you can use for social links. */
-export type SocialIcon =
-  | "github"
-  | "linkedin"
-  | "x"
-  | "bluesky"
-  | "threads"
-  | "instagram"
-  | "facebook"
-  | "youtube"
-  | "vimeo"
-  | "tiktok"
-  | "twitch"
-  | "dribbble"
-  | "behance"
-  | "figma"
-  | "medium"
-  | "discord"
-  | "whatsapp"
-  | "email"
-  | "phone"
-  | "website";
+export const SOCIAL_ICONS = [
+  "github", "linkedin", "x", "bluesky", "threads", "instagram", "facebook", "youtube", "vimeo", "tiktok",
+  "twitch", "dribbble", "behance", "figma", "medium", "discord", "whatsapp", "email", "phone", "website",
+] as const;
+export type SocialIcon = (typeof SOCIAL_ICONS)[number];
 
 /** Generic icons for services. */
-export type ServiceIcon =
-  | "code"
-  | "server"
-  | "smartphone"
-  | "layers"
-  | "rocket"
-  | "search"
-  | "pen"
-  | "palette"
-  | "layout"
-  | "monitor"
-  | "camera"
-  | "video"
-  | "film"
-  | "clapperboard"
-  | "megaphone"
-  | "sparkles";
+export const SERVICE_ICONS = [
+  "code", "server", "smartphone", "layers", "rocket", "search", "pen", "palette",
+  "layout", "monitor", "camera", "video", "film", "clapperboard", "megaphone", "sparkles",
+] as const;
+export type ServiceIcon = (typeof SERVICE_ICONS)[number];
 
 /** A link shown as a button or a small badge. */
 export interface LinkItem {

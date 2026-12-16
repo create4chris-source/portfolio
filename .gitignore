@@ -38,3 +38,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .content-collections
+
+# builder tests and Playwright
+/.tmp-*
+/test-results
+/playwright-report

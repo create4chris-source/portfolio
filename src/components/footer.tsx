@@ -1,4 +1,5 @@
 import type { ResolvedPortfolio } from "@/lib/config";
+import { withBase } from "@/lib/utils";
 
 /** Footer with credits, plus a reminder while sample content is still showing. */
 export function Footer({ p }: { p: ResolvedPortfolio }) {
@@ -9,6 +10,13 @@ export function Footer({ p }: { p: ResolvedPortfolio }) {
         <p role="note" className="mx-auto max-w-md rounded-lg border border-dashed px-4 py-3">
           <strong className="font-semibold text-foreground">Sample content:</strong> {p.sampleSections.join(", ")} still
           use the &ldquo;{p.preset}&rdquo; preset. Edit <code>portfolio.config.ts</code> to replace them.
+        </p>
+      )}
+      {p.site.demoMode && (
+        <p>
+          <a href={withBase("/builder")} className="font-medium text-primary underline underline-offset-4">
+            Make your own config file with the form builder
+          </a>
         </p>
       )}
       <p>

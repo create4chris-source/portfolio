@@ -11,6 +11,8 @@ Pick a preset, pick a color, add your details, deploy. No coding needed.
 
 If the Vercel link doesn't open on your network, try the copy on GitHub Pages: **[create4chris-source.github.io/portfolio](https://create4chris-source.github.io/portfolio/)**
 
+Don't want to edit code? Fill in the **[config builder](https://create4chris-source.github.io/portfolio/builder/)** form and paste the file it gives you.
+
 <img src="docs/screenshots/desktop-developer-light.png" alt="Developer preset on desktop, light mode, Ocean theme" width="100%">
 
 </div>
@@ -47,13 +49,28 @@ If the Vercel link doesn't open on your network, try the copy on GitHub Pages: *
 
 You can do the whole thing from the GitHub website in your phone's browser.
 
-1. Tap **Deploy with Vercel** above and sign in with GitHub. Vercel copies this repo into your account and gives you a live link.
-2. Open your new repo on github.com and tap `portfolio.config.ts`.
-3. Tap the **pencil** icon (Edit). Change the text between the quotes, for example `name: "Alex Example"` becomes `name: "Your Name"`.
-4. Tap **Commit changes**. Vercel rebuilds your site in about a minute.
-5. To add a photo or CV: go to the `public` folder, tap **Add file → Upload files**, pick the file, commit. Then edit the config to use it, for example `avatar: "/my-photo.jpg"`.
+First, get your own copy: tap **Deploy with Vercel** above and sign in with GitHub. Vercel copies this repo into your account and gives you a live link.
 
-Tip: if the site stops updating after an edit, a quote or comma is probably missing. Open the latest deployment in the Vercel app to see the exact line.
+**Easiest way: use the form.** The [config builder](https://create4chris-source.github.io/portfolio/builder/) (also at `/builder` on your own site) writes `portfolio.config.ts` for you, so you never have to worry about a missing quote or comma.
+
+1. Open the [config builder](https://create4chris-source.github.io/portfolio/builder/). It starts with sample content so you can see what goes where.
+2. Fill in your details. Use **Add** and **Remove** to change the list of jobs, schools, projects and so on. Your progress is kept in that browser, so you can close the tab and come back.
+3. Tap **Copy** at the bottom of the page.
+4. In your repo on github.com, tap `portfolio.config.ts`, then the **pencil** icon.
+5. Select all the text in the file, paste, and tap **Commit changes**.
+
+Photos and your CV still go in the `public` folder (**Add file → Upload files**). In the form, type the file name with a slash in front, for example `/photo.jpg` or `/cv.pdf`.
+
+Already changed your config by hand? Paste it into **Import** at the top of the builder and keep editing it there. The builder only reads the text; it never runs it.
+
+**Or edit the file directly:**
+
+1. Open your new repo on github.com and tap `portfolio.config.ts`.
+2. Tap the **pencil** icon (Edit). Change the text between the quotes, for example `name: "Alex Example"` becomes `name: "Your Name"`.
+3. Tap **Commit changes**. Vercel rebuilds your site in about a minute.
+4. To add a photo or CV: go to the `public` folder, tap **Add file → Upload files**, pick the file, commit. Then edit the config to use it, for example `avatar: "/my-photo.jpg"`.
+
+Tip: if the site stops updating after an edit, a quote or comma is probably missing. Open the latest deployment in the Vercel app to see the exact line, or paste your file into the builder's **Import** box, which points to the line it can't read.
 
 ### Pick a preset and theme
 
@@ -157,6 +174,7 @@ Other commands:
 | `pnpm lint` | Check code style |
 | `pnpm typecheck` | Check types (catches typos in your config) |
 | `pnpm test` | Run the automated tests |
+| `pnpm test:e2e` | Browser tests for the config builder at phone and desktop sizes (run `pnpm build` first) |
 | `pnpm check` | All of the above |
 
 ## Project layout
@@ -168,6 +186,9 @@ content/                ← blog posts (optional)
 src/presets/            ← the three sample presets
 src/components/         ← page sections (no need to touch)
 src/app/globals.css     ← color themes
+src/app/builder/        ← the /builder form page
+src/lib/builder/        ← turns the form into portfolio.config.ts (and reads it back)
+e2e/                    ← browser tests for the builder
 ```
 
 ## Credits and license
