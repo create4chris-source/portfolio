@@ -1,23 +1,21 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { MoonIcon, SunIcon } from "@radix-ui/react-icons";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { cn } from "@/lib/utils";
 
+/** Light/dark switch. Icons swap with CSS, so there is no hydration flicker. */
 export function ModeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
-
+  const { resolvedTheme, setTheme } = useTheme();
   return (
-    <Button
+    <button
       type="button"
-      variant="link"
-      size="icon"
-      className={cn(className)}
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      className={className}
+      aria-label="Toggle light and dark mode"
+      title="Light / dark"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      <SunIcon className="h-full w-full" />
-      <MoonIcon className="hidden h-full w-full" />
-    </Button>
+      <Sun className="size-[18px] dark:hidden" aria-hidden="true" />
+      <Moon className="hidden size-[18px] dark:block" aria-hidden="true" />
+    </button>
   );
 }

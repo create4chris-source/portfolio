@@ -1,94 +1,79 @@
-import Navbar from "@/components/navbar";
 import { ThemeProvider } from "@/components/theme-provider";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { DATA } from "@/data/resume";
+import { fillName, portfolio } from "@/lib/config";
+import { THEME_NAMES } from "@/lib/config/types";
+import { THEME_STORAGE_KEY } from "@/lib/themes";
 import { cn } from "@/lib/utils";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
-import { FlickeringGrid } from "@/components/magicui/flickering-grid";
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
-});
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-mono",
-});
+const { site, profile, hero } = portfolio;
+const description = fillName(hero.intro, profile.name);
+const title = `${profile.name} · ${profile.role}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(DATA.url),
-  title: {
-    default: DATA.name,
-    template: `%s | ${DATA.name}`,
-  },
-  description: DATA.description,
+  metadataBase: new URL(site.url),
+  title: { default: title, template: `%s | ${profile.name}` },
+  description,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: site.url }],
+  creator: profile.name,
+  keywords: site.keywords,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: `${DATA.name}`,
-    description: DATA.description,
-    url: DATA.url,
-    siteName: `${DATA.name}`,
-    locale: "en_US",
     type: "website",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
+    url: site.url,
+    siteName: profile.name,
+    title,
+    description,
+    locale: site.language.replace("-", "_"),
   },
   twitter: {
-    title: `${DATA.name}`,
     card: "summary_large_image",
+    title,
+    description,
+    creator: site.twitterHandle || undefined,
   },
-  verification: {
-    google: "",
-    yandex: "",
-  },
+  robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  ...(site.googleSiteVerification ? { verification: { google: site.googleSiteVerification } } : {}),
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#171717" },
+  ],
+  width: "device-width",
+  initialScale: 1,
+};
+
+// Applies a visitor's saved color theme before the first paint (no flash).
+const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});if(t&&${JSON.stringify(THEME_NAMES)}.indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}`;
+
+const GA_ID = /^G-[A-Z0-9]{4,20}$/.test(site.googleAnalyticsId ?? "") ? site.googleAnalyticsId : undefined;
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={cn(
-          "min-h-screen bg-background font-sans antialiased relative",
-          geist.variable,
-          geistMono.variable
-        )}
-      >
-        <ThemeProvider attribute="class" defaultTheme="light">
-          <TooltipProvider delayDuration={0}>
-            <div className="absolute inset-0 top-0 left-0 right-0 h-[100px] overflow-hidden z-0">
-              <FlickeringGrid
-                className="h-full w-full"
-                squareSize={2}
-                gridGap={2}
-                style={{
-                  maskImage: "linear-gradient(to bottom, black, transparent)",
-                  WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-                }}
-              />
-            </div>
-            <div className="relative z-10 max-w-2xl mx-auto py-12 pb-24 sm:py-24 px-6">
-              {children}
-            </div>
-            <Navbar />
-          </TooltipProvider>
+    <html lang={site.language} data-theme={site.theme} suppressHydrationWarning>
+      <head>
+        {site.showThemePicker && <script dangerouslySetInnerHTML={{ __html: themeScript }} />}
+      </head>
+      <body className={cn("relative min-h-dvh bg-background font-sans text-foreground antialiased", geist.variable, geistMono.variable)}>
+        <ThemeProvider attribute="class" defaultTheme={site.colorMode} enableSystem disableTransitionOnChange>
+          {children}
         </ThemeProvider>
+        {GA_ID && (
+          <>
+            <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+            <Script id="ga" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');`}
+            </Script>
+          </>
+        )}
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
-import BlurFade from "@/components/magicui/blur-fade";
+import { portfolio } from "@/lib/config";
+import { notFound } from "next/navigation";
 import { allPosts } from "content-collections";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -7,26 +8,18 @@ import { ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Blog",
-  description: "Thoughts on software development, life, and more.",
-  openGraph: {
-    title: "Blog",
-    description: "Thoughts on software development, life, and more.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Blog",
-    description: "Thoughts on software development, life, and more.",
-  },
+  description: `Writing by ${portfolio.profile.name}.`,
+  alternates: { canonical: "/blog" },
 };
 
 const PAGE_SIZE = 5;
-const BLUR_FADE_DELAY = 0.04;
 
 export default async function BlogPage({
   searchParams,
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
+  if (!portfolio.site.blog) notFound();
   const { page: pageParam } = await searchParams;
 
   const posts = allPosts;
@@ -46,22 +39,22 @@ export default async function BlogPage({
 
   return (
     <section id="blog">
-      <BlurFade delay={BLUR_FADE_DELAY}>
+      <div className="animate-fade-up">
         <h1 className="text-2xl font-semibold tracking-tight mb-2">Blog <span className="ml-1 bg-card border border-border rounded-md px-2 py-1 text-muted-foreground text-sm">{sortedPosts.length} posts</span></h1>
         <p className="text-sm text-muted-foreground mb-8">
-          My thoughts on software development, life, and more.
+          Notes, guides and updates. These sample posts live in the /content folder.
         </p>
-      </BlurFade>
+      </div>
 
       {paginatedPosts.length > 0 ? (
         <>
-          <BlurFade delay={BLUR_FADE_DELAY * 2}>
+          <div className="animate-fade-up">
             <div className="flex flex-col gap-5">
               {paginatedPosts.map((post, id) => {
                 const slug = post._meta.path.replace(/\.mdx$/, "");
                 const indexNumber = (pagination.page - 1) * PAGE_SIZE + id + 1;
                 return (
-                  <BlurFade delay={BLUR_FADE_DELAY * 3 + id * 0.05} key={slug}>
+                  <div className="animate-fade-up" key={slug}>
                     <Link
                       className="flex items-start gap-x-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                       href={`/blog/${slug}`}
@@ -84,15 +77,15 @@ export default async function BlogPage({
                         </p>
                       </div>
                     </Link>
-                  </BlurFade>
+                  </div>
                 );
               })}
             </div>
-          </BlurFade>
+          </div>
 
           {/* Pagination Controls */}
           {pagination.totalPages > 1 && (
-            <BlurFade delay={BLUR_FADE_DELAY * 4}>
+            <div className="animate-fade-up">
               <div className="flex gap-3 flex-row items-center justify-between mt-8">
                 <div className="text-sm text-muted-foreground">
                   Page {pagination.page} of {pagination.totalPages}
@@ -124,17 +117,17 @@ export default async function BlogPage({
                   )}
                 </div>
               </div>
-            </BlurFade>
+            </div>
           )}
         </>
       ) : (
-        <BlurFade delay={BLUR_FADE_DELAY * 2}>
+        <div className="animate-fade-up">
           <div className="flex flex-col items-center justify-center py-12 px-4 border border-border rounded-xl">
             <p className="text-muted-foreground text-center">
               No blog posts yet. Check back soon!
             </p>
           </div>
-        </BlurFade>
+        </div>
       )}
     </section>
   );

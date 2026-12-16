@@ -15,3 +15,15 @@ export function formatDate(date: string | Date) {
     timeZone: "UTC",
   });
 }
+
+/** True for links that leave the site (http/https). mailto: and tel: are not "external". */
+export function isExternalUrl(href: string) {
+  return /^https?:\/\//i.test(href);
+}
+
+/** Props for an <a> tag: external links open in a new tab safely. */
+export function linkProps(href: string) {
+  return isExternalUrl(href)
+    ? { href, target: "_blank", rel: "noopener noreferrer" }
+    : { href };
+}

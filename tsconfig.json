@@ -27,9 +27,12 @@
       ],
       "content-collections": [
         "./.content-collections/generated"
+      ],
+      "@config": [
+        "./portfolio.config.ts"
       ]
     },
-    "target": "ES2017"
+    "target": "ES2022"
   },
   "include": [
     "next-env.d.ts",

@@ -1,6 +1,6 @@
 import { allPosts } from "content-collections";
 import { formatDate } from "@/lib/utils";
-import { DATA } from "@/data/resume";
+import { portfolio } from "@/lib/config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXContent } from "@content-collections/mdx/react";
@@ -37,7 +37,7 @@ export async function generateMetadata({
     return undefined;
   }
 
-  let {
+  const {
     title,
     publishedAt: publishedTime,
     summary: description,
@@ -52,11 +52,11 @@ export async function generateMetadata({
       description,
       type: "article",
       publishedTime,
-      url: `${DATA.url}/blog/${slug}`,
+      url: `${portfolio.site.url}/blog/${slug}`,
       ...(image && {
         images: [
           {
-            url: `${DATA.url}${image}`,
+            url: `${portfolio.site.url}${image}`,
           },
         ],
       }),
@@ -66,7 +66,7 @@ export async function generateMetadata({
       title,
       description,
       ...(image && {
-        images: [`${DATA.url}${image}`],
+        images: [`${portfolio.site.url}${image}`],
       }),
     },
   };
@@ -80,6 +80,7 @@ export default async function Blog({
   }>;
 }) {
   const { slug } = await params;
+  if (!portfolio.site.blog) notFound();
   const sortedPosts = getSortedPosts();
   const currentIndex = sortedPosts.findIndex(
     (p) => p._meta.path.replace(/\.mdx$/, "") === slug
@@ -104,12 +105,12 @@ export default async function Blog({
     dateModified: post.publishedAt,
     description: post.summary,
     image: post.image
-      ? `${DATA.url}${post.image}`
-      : `${DATA.url}/blog/${slug}/opengraph-image`,
-    url: `${DATA.url}/blog/${slug}`,
+      ? `${portfolio.site.url}${post.image}`
+      : `${portfolio.site.url}/blog/${slug}/opengraph-image`,
+    url: `${portfolio.site.url}/blog/${slug}`,
     author: {
       "@type": "Person",
-      name: DATA.name,
+      name: portfolio.profile.name,
     },
   }).replace(/</g, "\\u003c");
 

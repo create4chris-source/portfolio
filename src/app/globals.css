@@ -27,88 +27,173 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/*
+ * COLOR THEMES
+ * ------------
+ * "mono" is the base below. Each other theme only overrides the accent colors.
+ * Pick a theme with `site.theme` in portfolio.config.ts.
+ * To make your own theme: copy one block, rename it, and add the name to
+ * THEME_NAMES in src/lib/config/types.ts and to src/lib/themes.ts.
+ */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.75rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.16 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.16 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.16 0 0);
+  --primary: oklch(0.21 0 0);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.21 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.21 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: oklch(0.91 0 0);
+  --input: oklch(0.91 0 0);
+  --ring: oklch(0.6 0 0);
 }
 
 .dark {
-  --background: oklch(0.18 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.16 0 0);
+  --foreground: oklch(0.975 0 0);
+  --card: oklch(0.2 0 0);
+  --card-foreground: oklch(0.975 0 0);
+  --popover: oklch(0.2 0 0);
+  --popover-foreground: oklch(0.975 0 0);
+  --primary: oklch(0.93 0 0);
+  --primary-foreground: oklch(0.2 0 0);
+  --secondary: oklch(0.26 0 0);
+  --secondary-foreground: oklch(0.975 0 0);
+  --muted: oklch(0.26 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.27 0 0);
+  --accent-foreground: oklch(0.975 0 0);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --ring: oklch(0.6 0 0);
+}
+
+/* Ocean: calm blue */
+[data-theme="ocean"] {
+  --primary: oklch(0.5 0.17 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.96 0.025 250);
+  --accent-foreground: oklch(0.35 0.12 255);
+  --ring: oklch(0.6 0.15 255);
+}
+.dark[data-theme="ocean"] {
+  --background: oklch(0.17 0.02 260);
+  --card: oklch(0.21 0.025 260);
+  --primary: oklch(0.75 0.13 245);
+  --primary-foreground: oklch(0.18 0.04 260);
+  --accent: oklch(0.27 0.04 255);
+  --accent-foreground: oklch(0.9 0.05 245);
+  --muted: oklch(0.26 0.02 260);
+  --ring: oklch(0.7 0.13 245);
+}
+
+/* Forest: deep green */
+[data-theme="forest"] {
+  --primary: oklch(0.48 0.12 155);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.96 0.03 155);
+  --accent-foreground: oklch(0.33 0.08 155);
+  --ring: oklch(0.6 0.12 155);
+}
+.dark[data-theme="forest"] {
+  --background: oklch(0.17 0.015 160);
+  --card: oklch(0.21 0.02 160);
+  --primary: oklch(0.78 0.14 155);
+  --primary-foreground: oklch(0.18 0.04 160);
+  --accent: oklch(0.27 0.035 158);
+  --accent-foreground: oklch(0.9 0.06 155);
+  --muted: oklch(0.26 0.015 160);
+  --ring: oklch(0.7 0.13 155);
+}
+
+/* Sunset: warm orange */
+[data-theme="sunset"] {
+  --primary: oklch(0.56 0.17 40);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.965 0.025 50);
+  --accent-foreground: oklch(0.4 0.12 40);
+  --ring: oklch(0.65 0.16 45);
+}
+.dark[data-theme="sunset"] {
+  --background: oklch(0.17 0.015 45);
+  --card: oklch(0.21 0.02 45);
+  --primary: oklch(0.76 0.15 55);
+  --primary-foreground: oklch(0.2 0.04 45);
+  --accent: oklch(0.27 0.035 45);
+  --accent-foreground: oklch(0.9 0.06 60);
+  --muted: oklch(0.26 0.015 45);
+  --ring: oklch(0.72 0.15 55);
+}
+
+/* Orchid: purple-pink */
+[data-theme="orchid"] {
+  --primary: oklch(0.5 0.2 320);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.965 0.025 320);
+  --accent-foreground: oklch(0.38 0.15 320);
+  --ring: oklch(0.6 0.18 320);
+}
+.dark[data-theme="orchid"] {
+  --background: oklch(0.17 0.02 315);
+  --card: oklch(0.21 0.025 315);
+  --primary: oklch(0.76 0.15 325);
+  --primary-foreground: oklch(0.2 0.05 320);
+  --accent: oklch(0.27 0.045 320);
+  --accent-foreground: oklch(0.9 0.06 325);
+  --muted: oklch(0.26 0.02 315);
+  --ring: oklch(0.7 0.15 325);
+}
+
+/* Entrance animation. Pure CSS, so content is visible even without JavaScript. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Decorative dotted header, tinted with the theme color. No JavaScript, no canvas. */
+.dot-grid {
+  background-image: radial-gradient(
+    color-mix(in oklch, var(--primary) 35%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+  mask-image: linear-gradient(to bottom, black, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
 }
 
 @layer base {
@@ -174,7 +259,7 @@
   }
 
   .prose blockquote {
-    @apply border-l-4 border-amber-500! pl-4 italic bg-muted/50 p-4 rounded-md rounded-l-none;
+    @apply border-l-4 border-primary! pl-4 italic bg-muted/50 p-4 rounded-md rounded-l-none;
   }
 
   .prose blockquote p {
