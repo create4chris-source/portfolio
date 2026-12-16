@@ -7,7 +7,7 @@ Pick a preset, pick a color, add your details, deploy. No coding needed.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcreate4chris-source%2Fportfolio&project-name=my-portfolio&repository-name=my-portfolio)
 
-**[Live demo](https://portfolio-template-demo.vercel.app)** · [Developer](https://portfolio-template-demo.vercel.app/presets/developer) · [Designer](https://portfolio-template-demo.vercel.app/presets/designer) · [Video Creator](https://portfolio-template-demo.vercel.app/presets/video-creator)
+**[Live demo](https://portfolio-template-demo-one.vercel.app)** · [Developer](https://portfolio-template-demo-one.vercel.app/presets/developer) · [Designer](https://portfolio-template-demo-one.vercel.app/presets/designer) · [Video Creator](https://portfolio-template-demo-one.vercel.app/presets/video-creator)
 
 <img src="docs/screenshots/desktop-developer-light.png" alt="Developer preset on desktop, light mode, Ocean theme" width="100%">
 
