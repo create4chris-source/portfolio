@@ -1,0 +1,140 @@
+/**
+ * Fast checks for the config system. Run with: pnpm test
+ * They render the page to HTML for every preset, theme and section toggle.
+ */
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, it } from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import userConfig from "../portfolio.config";
+import { Portfolio } from "@/components/portfolio";
+import { parseVideoUrl } from "@/components/media/video-embed";
+import { isSectionVisible, resolvePortfolio } from "@/lib/config";
+import {
+  PRESET_NAMES,
+  SECTION_IDS,
+  THEME_NAMES,
+  type PortfolioConfig,
+} from "@/lib/config/types";
+import { THEMES } from "@/lib/themes";
+import { PRESETS } from "@/presets";
+
+const allOn = Object.fromEntries(SECTION_IDS.map((id) => [id, true])) as PortfolioConfig["sections"];
+const base: PortfolioConfig = { ...userConfig, sections: allOn };
+const render = (c: PortfolioConfig, opts = {}) =>
+  renderToStaticMarkup(<Portfolio p={resolvePortfolio(c, opts)} />);
+const hasSection = (html: string, id: string) => html.includes(`id="${id}"`);
+
+describe("presets", () => {
+  for (const preset of PRESET_NAMES) {
+    it(`${preset}: every section renders`, () => {
+      const html = render({ ...base, preset }, { presetOnly: true });
+      for (const id of SECTION_IDS) assert.ok(hasSection(html, id), `missing #${id}`);
+      assert.ok(html.includes(PRESETS[preset].profile.name));
+    });
+  }
+});
+
+describe("themes", () => {
+  const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8");
+  for (const theme of THEME_NAMES) {
+    it(`${theme}: has picker entry and CSS (or is the base theme)`, () => {
+      assert.ok(THEMES.some((t) => t.name === theme));
+      if (theme !== "mono") {
+        assert.ok(css.includes(`[data-theme="${theme}"]`), "light CSS");
+        assert.ok(css.includes(`.dark[data-theme="${theme}"]`), "dark CSS");
+      }
+      const p = resolvePortfolio({ ...base, site: { ...base.site, theme } });
+      assert.equal(p.site.theme, theme);
+    });
+  }
+});
+
+describe("section toggles", () => {
+  for (const id of SECTION_IDS) {
+    it(`turning off ${id} hides only ${id}`, () => {
+      const html = render({ ...base, sections: { ...allOn, [id]: false } });
+      assert.ok(!hasSection(html, id), `#${id} still shown`);
+      for (const other of SECTION_IDS.filter((s) => s !== id)) {
+        assert.ok(hasSection(html, other), `#${other} disappeared`);
+      }
+    });
+  }
+
+  it("empty sections hide automatically", () => {
+    const c: PortfolioConfig = {
+      ...base,
+      services: { items: [] },
+      experience: { items: [] },
+      education: { items: [] },
+      projects: { items: [] },
+      certifications: { items: [] },
+      testimonials: { items: [] },
+      skills: { groups: [{ skills: [] }] },
+      about: { body: "  " },
+    };
+    const html = render(c);
+    for (const id of ["services", "experience", "education", "projects", "certifications", "testimonials", "skills", "about"]) {
+      assert.ok(!hasSection(html, id), `empty #${id} shown`);
+    }
+    assert.ok(hasSection(html, "hero"));
+    assert.ok(hasSection(html, "contact"));
+  });
+
+  it("sectionOrder changes the order", () => {
+    const html = render({ ...base, sectionOrder: ["contact", "hero"] });
+    assert.ok(html.indexOf('id="contact"') < html.indexOf('id="hero"'));
+    assert.ok(html.indexOf('id="hero"') < html.indexOf('id="about"'));
+  });
+});
+
+describe("config merging", () => {
+  it("lists sections still using preset sample content", () => {
+    const p = resolvePortfolio({ ...base, site: { ...base.site, showPresetSwitcher: false } });
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return;
+    assert.ok(p.sampleSections.includes("projects"));
+    assert.ok(!p.sampleSections.includes("profile"));
+  });
+
+  it("your values replace the preset's", () => {
+    const p = resolvePortfolio({ ...base, profile: { name: "Test Person", role: "Tester" } });
+    assert.equal(p.profile.name, "Test Person");
+    assert.ok(isSectionVisible(p, "hero"));
+  });
+
+  it("site url falls back and loses trailing slash", () => {
+    const p = resolvePortfolio({ ...base, site: { ...base.site, url: "https://example.com/" } });
+    if (!process.env.NEXT_PUBLIC_SITE_URL) assert.equal(p.site.url, "https://example.com");
+  });
+});
+
+describe("media", () => {
+  it("parses video urls", () => {
+    assert.deepEqual(parseVideoUrl("https://www.youtube.com/watch?v=aqz-KE-bpKQ"), { kind: "youtube", id: "aqz-KE-bpKQ" });
+    assert.deepEqual(parseVideoUrl("https://youtu.be/aqz-KE-bpKQ?t=3"), { kind: "youtube", id: "aqz-KE-bpKQ" });
+    assert.deepEqual(parseVideoUrl("https://www.youtube.com/shorts/aqz-KE-bpKQ"), { kind: "youtube", id: "aqz-KE-bpKQ" });
+    assert.deepEqual(parseVideoUrl("https://vimeo.com/76979871"), { kind: "vimeo", id: "76979871" });
+    assert.deepEqual(parseVideoUrl("/videos/a.mp4"), { kind: "file", src: "/videos/a.mp4" });
+  });
+
+  it("every local image, video and CV path exists in /public", () => {
+    const sources = [userConfig, ...Object.values(PRESETS)];
+    const paths = new Set<string>();
+    JSON.stringify(sources, (_k, v) => {
+      if (typeof v === "string" && /^\/[\w\-/.]+\.(jpe?g|png|webp|svg|gif|mp4|webm|pdf)$/i.test(v)) paths.add(v);
+      return v;
+    });
+    assert.ok(paths.size > 10);
+    for (const p of paths) assert.ok(existsSync(path.join(process.cwd(), "public", p)), `missing public${p}`);
+  });
+
+  it("external links open in a new tab safely", () => {
+    const html = render(base);
+    const external = html.match(/<a[^>]+href="https?:[^"]+"[^>]*>/g) ?? [];
+    assert.ok(external.length > 0);
+    for (const tag of external) {
+      assert.ok(tag.includes('target="_blank"') && tag.includes("noopener"), tag);
+    }
+  });
+});
