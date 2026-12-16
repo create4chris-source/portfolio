@@ -3,6 +3,9 @@ import { PRESET_META } from "@/presets";
 import { allPosts } from "content-collections";
 import type { MetadataRoute } from "next";
 
+// Built once at build time (also lets the site export as static files).
+export const dynamic = "force-static";
+
 /** /sitemap.xml, generated from portfolio.config.ts and your blog posts. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = portfolio.site.url;

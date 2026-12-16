@@ -9,6 +9,8 @@ Pick a preset, pick a color, add your details, deploy. No coding needed.
 
 **[Live demo](https://portfolio-template-demo-one.vercel.app)** · [Developer](https://portfolio-template-demo-one.vercel.app/presets/developer) · [Designer](https://portfolio-template-demo-one.vercel.app/presets/designer) · [Video Creator](https://portfolio-template-demo-one.vercel.app/presets/video-creator)
 
+If the Vercel link doesn't open on your network, try the copy on GitHub Pages: **[create4chris-source.github.io/portfolio](https://create4chris-source.github.io/portfolio/)**
+
 <img src="docs/screenshots/desktop-developer-light.png" alt="Developer preset on desktop, light mode, Ocean theme" width="100%">
 
 </div>
@@ -96,6 +98,22 @@ Set `site.url` to your address (for example `"https://janedoe.com"`). If you lea
 
 Posts are Markdown (`.mdx`) files in the `content` folder. The samples show the format. Set `site.blog: false` to remove the blog completely.
 
+### Host on GitHub Pages instead of Vercel
+
+GitHub Pages is free and needs no other account. Some mobile networks block `vercel.app` addresses, so it also works as a backup. Your site ends up at `https://<your-username>.github.io/<repo-name>/`.
+
+1. In your repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Open **Settings → Secrets and variables → Actions**, go to the **Variables** tab, and add a variable named `GITHUB_PAGES` with the value `true`.
+3. Edit any file and commit, or open the **Actions** tab, pick **GitHub Pages** and press **Run workflow**.
+
+The first build takes about two minutes. After that, every change to `main` updates the site. The workflow lives in [`.github/workflows/pages.yml`](./.github/workflows/pages.yml).
+
+A few things work differently on Pages, because it only serves plain files:
+
+- The contact form needs an outside service such as Formspree (set `contact.formEndpoint`). It needs one on Vercel too.
+- The security headers in `next.config.mjs` aren't sent.
+- If you use your own domain on Pages, set `site.url` to it.
+
 ## What was improved over the original
 
 This project started as a fork of [dillionverma/portfolio](https://github.com/dillionverma/portfolio) (now maintained at magicuidesign/portfolio). It is a great single-person portfolio. This version turns it into a reusable template.
@@ -135,6 +153,7 @@ Other commands:
 | Command | What it does |
 | --- | --- |
 | `pnpm build` | Production build |
+| `pnpm build:static` | Plain HTML files in `out/` (for GitHub Pages or any static host) |
 | `pnpm lint` | Check code style |
 | `pnpm typecheck` | Check types (catches typos in your config) |
 | `pnpm test` | Run the automated tests |

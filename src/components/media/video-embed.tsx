@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import type { VideoMedia } from "@/lib/config/types";
-import { cn } from "@/lib/utils";
+import { cn, withBase } from "@/lib/utils";
 import { Play } from "lucide-react";
 import { useState } from "react";
 
@@ -43,8 +43,8 @@ export function VideoEmbed({ video, className, variant = "player" }: Props) {
       <div className={frame}>
         {variant === "cover" ? (
           <video
-            src={parsed.src}
-            poster={video.poster}
+            src={withBase(parsed.src)}
+            poster={withBase(video.poster)}
             className="size-full object-cover"
             autoPlay
             muted
@@ -55,8 +55,8 @@ export function VideoEmbed({ video, className, variant = "player" }: Props) {
           />
         ) : (
           <video
-            src={parsed.src}
-            poster={video.poster}
+            src={withBase(parsed.src)}
+            poster={withBase(video.poster)}
             className="size-full object-cover"
             controls
             playsInline
@@ -97,7 +97,7 @@ export function VideoEmbed({ video, className, variant = "player" }: Props) {
     >
       {video.poster ? (
         <img
-          src={video.poster}
+          src={withBase(video.poster)}
           alt=""
           loading="lazy"
           decoding="async"

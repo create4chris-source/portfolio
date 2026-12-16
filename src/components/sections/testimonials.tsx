@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { withBase } from "@/lib/utils";
 import { Section } from "@/components/section";
 import type { ResolvedPortfolio } from "@/lib/config";
 import { getInitials } from "@/lib/config";
@@ -16,7 +17,7 @@ export function TestimonialsSection({ p, index }: { p: ResolvedPortfolio; index:
               <blockquote className="flex-1 text-pretty leading-relaxed">“{t.quote}”</blockquote>
               <figcaption className="flex items-center gap-3">
                 {t.avatar ? (
-                  <img src={t.avatar} alt="" width={40} height={40} loading="lazy" className="size-10 rounded-full object-cover" />
+                  <img src={withBase(t.avatar)} alt="" width={40} height={40} loading="lazy" className="size-10 rounded-full object-cover" />
                 ) : (
                   <span aria-hidden="true" className="flex size-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">
                     {getInitials({ name: t.name })}

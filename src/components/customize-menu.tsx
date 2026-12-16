@@ -2,7 +2,7 @@
 
 import type { PresetName, ThemeName } from "@/lib/config/types";
 import { THEME_STORAGE_KEY, THEMES } from "@/lib/themes";
-import { cn } from "@/lib/utils";
+import { cn, withBase } from "@/lib/utils";
 import { Check, Palette } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -90,7 +90,7 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
                 {presets.map((pr) => (
                   <li key={pr.name}>
                     <a
-                      href={pr.href}
+                      href={withBase(pr.href)}
                       aria-current={pr.name === currentPreset ? "page" : undefined}
                       className={cn(
                         "flex h-10 items-center justify-between rounded-lg px-3 text-sm hover:bg-accent",

@@ -2,6 +2,9 @@ import { fillName, portfolio } from "@/lib/config";
 import { loadImage, OgCard } from "@/lib/og";
 import { ImageResponse } from "next/og";
 
+// Built once at build time (also lets the site export as static files).
+export const dynamic = "force-static";
+
 // Social preview image, generated at build time from portfolio.config.ts.
 export const alt = `${portfolio.profile.name} · ${portfolio.profile.role}`;
 export const size = { width: 1200, height: 630 };

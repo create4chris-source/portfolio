@@ -1,4 +1,4 @@
-import { isExternalUrl } from "@/lib/utils";
+import { isExternalUrl, withBase } from "@/lib/utils";
 import Markdown from "react-markdown";
 
 /** Renders Markdown from the config. Raw HTML is ignored for safety. */
@@ -14,7 +14,7 @@ export function Md({ children, className }: { children: string; className?: stri
                 {children}
               </a>
             ) : (
-              <a href={href}>{children}</a>
+              <a href={withBase(href)}>{children}</a>
             ),
         }}
       >

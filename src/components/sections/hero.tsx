@@ -2,7 +2,7 @@
 import { SocialLinks } from "@/components/social-links";
 import { VideoEmbed } from "@/components/media/video-embed";
 import { fillName, getFirstName, getInitials, type ResolvedPortfolio } from "@/lib/config";
-import { cn, linkProps } from "@/lib/utils";
+import { cn, linkProps, withBase } from "@/lib/utils";
 import { Download, MapPin } from "lucide-react";
 
 export function HeroSection({ p }: { p: ResolvedPortfolio }) {
@@ -61,7 +61,7 @@ export function HeroSection({ p }: { p: ResolvedPortfolio }) {
           ))}
           {profile.cv && (
             <a
-              href={profile.cv.url}
+              href={withBase(profile.cv.url)}
               download
               className="inline-flex h-11 items-center justify-center gap-2 rounded-full border bg-background px-5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
@@ -87,7 +87,7 @@ function Avatar({ name, src, initials }: { name: string; src?: string; initials:
   const cls = "size-24 flex-none rounded-full border-2 border-background shadow-lg ring-4 ring-primary/20 sm:size-32";
   if (src) {
     return (
-      <img src={src} alt={`Photo of ${name}`} width={128} height={128} fetchPriority="high" className={cn(cls, "object-cover")} />
+      <img src={withBase(src)} alt={`Photo of ${name}`} width={128} height={128} fetchPriority="high" className={cn(cls, "object-cover")} />
     );
   }
   return (

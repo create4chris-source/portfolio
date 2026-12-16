@@ -2,6 +2,7 @@
 import { Md } from "@/components/markdown";
 import { Section } from "@/components/section";
 import type { ResolvedPortfolio } from "@/lib/config";
+import { withBase } from "@/lib/utils";
 
 export function AboutSection({ p, index }: { p: ResolvedPortfolio; index: number }) {
   const { about } = p;
@@ -10,7 +11,7 @@ export function AboutSection({ p, index }: { p: ResolvedPortfolio; index: number
       <div className="space-y-6">
         {about.photo && (
           <img
-            src={about.photo.src}
+            src={withBase(about.photo.src)}
             alt={about.photo.alt}
             loading="lazy"
             decoding="async"

@@ -138,3 +138,29 @@ describe("media", () => {
     }
   });
 });
+
+it("withBase adds the sub-folder only to local paths", async () => {
+  const { withBase } = await import("../src/lib/utils");
+  const prev = process.env.NEXT_PUBLIC_BASE_PATH;
+  process.env.NEXT_PUBLIC_BASE_PATH = "/portfolio";
+  try {
+    assert.equal(withBase("/cv.pdf"), "/portfolio/cv.pdf");
+    assert.equal(withBase("/portfolio/cv.pdf"), "/portfolio/cv.pdf");
+    assert.equal(withBase("https://example.com/a.png"), "https://example.com/a.png");
+    assert.equal(withBase("//cdn.example.com/a.png"), "//cdn.example.com/a.png");
+    assert.equal(withBase("#contact"), "#contact");
+    assert.equal(withBase("mailto:hi@example.com"), "mailto:hi@example.com");
+    assert.equal(withBase(undefined), undefined);
+    delete process.env.NEXT_PUBLIC_BASE_PATH;
+    assert.equal(withBase("/cv.pdf"), "/cv.pdf");
+  } finally {
+    if (prev === undefined) delete process.env.NEXT_PUBLIC_BASE_PATH;
+    else process.env.NEXT_PUBLIC_BASE_PATH = prev;
+  }
+});
+
+it("blog pages link to /blog for page 1 and /blog/page/N after", async () => {
+  const { blogPageHref } = await import("../src/components/blog-list");
+  assert.equal(blogPageHref(1), "/blog");
+  assert.equal(blogPageHref(2), "/blog/page/2");
+});

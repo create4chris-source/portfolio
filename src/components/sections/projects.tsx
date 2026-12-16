@@ -3,7 +3,7 @@ import { Md } from "@/components/markdown";
 import { VideoEmbed } from "@/components/media/video-embed";
 import { Section } from "@/components/section";
 import type { ProjectItem, ResolvedPortfolio } from "@/lib/config";
-import { linkProps } from "@/lib/utils";
+import { linkProps, withBase } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 
 export function ProjectsSection({ p, index }: { p: ResolvedPortfolio; index: number }) {
@@ -26,7 +26,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
     <VideoEmbed video={project.video} variant="cover" />
   ) : project.image ? (
     <img
-      src={project.image}
+      src={withBase(project.image)}
       alt={`Preview of ${project.title}`}
       loading="lazy"
       decoding="async"

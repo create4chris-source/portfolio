@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, withBase } from "@/lib/utils";
 import type { ReactNode } from "react";
 
 interface SectionProps {
@@ -42,7 +42,7 @@ export function LogoMark({ src, alt, className }: { src?: string; alt: string; c
   );
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={alt} width={40} height={40} loading="lazy" decoding="async" className={cn(base, "object-contain")} />;
+    return <img src={withBase(src)} alt={alt} width={40} height={40} loading="lazy" decoding="async" className={cn(base, "object-contain")} />;
   }
   return (
     <span aria-hidden="true" className={cn(base, "flex items-center justify-center bg-accent text-sm font-semibold text-accent-foreground")}>
