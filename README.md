@@ -1,47 +1,160 @@
 <div align="center">
-<img alt="Portfolio" src="https://github.com/dillionverma/portfolio/assets/16860528/57ffca81-3f0a-4425-b31d-094f61725455" width="90%">
+
+# Portfolio Template
+
+A free, open-source portfolio site you can make your own by editing **one file**.
+Pick a preset, pick a color, add your details, deploy. No coding needed.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fcreate4chris-source%2Fportfolio&project-name=my-portfolio&repository-name=my-portfolio)
+
+**[Live demo](https://portfolio-template-demo.vercel.app)** · [Developer](https://portfolio-template-demo.vercel.app/presets/developer) · [Designer](https://portfolio-template-demo.vercel.app/presets/designer) · [Video Creator](https://portfolio-template-demo.vercel.app/presets/video-creator)
+
+<img src="docs/screenshots/desktop-developer-light.png" alt="Developer preset on desktop, light mode, Ocean theme" width="100%">
+
 </div>
 
-# Portfolio [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fdillionverma%2Fportfolio)
+## Screenshots
 
-Built with next.js, [shadcn/ui](https://ui.shadcn.com/), and [magic ui](https://magicui.design/), deployed on Vercel.
+| Developer · Ocean · light | Designer · Orchid · dark | Video Creator · Sunset · dark |
+| --- | --- | --- |
+| <img src="docs/screenshots/mobile-developer-light.png" alt="Developer preset on a phone" width="260"> | <img src="docs/screenshots/mobile-designer-dark.png" alt="Designer preset on a phone in dark mode" width="260"> | <img src="docs/screenshots/mobile-video-dark.png" alt="Video Creator preset on a phone in dark mode" width="260"> |
 
-# Features
+<img src="docs/screenshots/desktop-designer-dark.png" alt="Designer preset on desktop, dark mode" width="49%"> <img src="docs/screenshots/desktop-video-light.png" alt="Video Creator preset on desktop" width="49%">
 
-- Setup only takes a few minutes by editing the [single config file](./src/data/resume.tsx)
-- Built using Next.js 14, React, Typescript, Shadcn/UI, TailwindCSS, Framer Motion, Magic UI
-- Includes a blog
-- Responsive for different devices
-- Optimized for Next.js and Vercel
+## Features
 
-# Getting Started Locally
+- **One config file.** Everything you see on the page comes from [`portfolio.config.ts`](./portfolio.config.ts). Every field has a comment.
+- **3 presets:** Developer, Designer and Video Creator, each filled with clearly fake sample content.
+- **10 sections:** Hero, About, Services, Experience, Education, Skills, Projects, Certifications, Testimonials, Contact. Switch any of them off with `false`. Empty sections hide on their own. You can also change their order.
+- **5 color themes** (Mono, Ocean, Forest, Sunset, Orchid) and light/dark mode.
+- **Photos, videos and a CV.** Use images anywhere, embed YouTube, Vimeo or your own `.mp4`, and offer a CV download button.
+- **SEO built in:** page title and description, social preview image, favicon, `sitemap.xml`, `robots.txt` and structured data, all generated from your config.
+- **Mobile first.** Tested at 360px, 390px, 768px and desktop widths.
+- **Optional extras:** a Markdown blog, a contact form (Formspree or similar, no keys needed) and Google Analytics. All off unless you turn them on.
 
-1. Clone this repository to your local machine:
+## Make it yours in 5 minutes
 
-   ```bash
-   git clone https://github.com/dillionverma/portfolio
-   ```
+### On a computer
 
-2. Move to the cloned directory
+1. Click **Use this template** at the top of this page, then **Create a new repository**. (Or click the **Deploy with Vercel** button above, which copies the repo and deploys it in one go.)
+2. Open `portfolio.config.ts` and change the details: name, role, photo, links.
+3. Put your photo and CV in the `public` folder, for example `public/me.jpg` and `public/cv.pdf`, then point the config at them: `avatar: "/me.jpg"`, `cv: { url: "/cv.pdf" }`.
+4. Commit. If you deployed with Vercel, the site updates by itself in about a minute.
 
-   ```bash
-   cd portfolio
-   ```
+### On a phone
 
-3. Install dependencies:
+You can do the whole thing from the GitHub website in your phone's browser.
 
-   ```bash
-   pnpm install
-   ```
+1. Tap **Deploy with Vercel** above and sign in with GitHub. Vercel copies this repo into your account and gives you a live link.
+2. Open your new repo on github.com and tap `portfolio.config.ts`.
+3. Tap the **pencil** icon (Edit). Change the text between the quotes, for example `name: "Alex Example"` becomes `name: "Your Name"`.
+4. Tap **Commit changes**. Vercel rebuilds your site in about a minute.
+5. To add a photo or CV: go to the `public` folder, tap **Add file → Upload files**, pick the file, commit. Then edit the config to use it, for example `avatar: "/my-photo.jpg"`.
 
-4. Start the local Server:
+Tip: if the site stops updating after an edit, a quote or comma is probably missing. Open the latest deployment in the Vercel app to see the exact line.
 
-   ```bash
-   pnpm dev
-   ```
+### Pick a preset and theme
 
-5. Open the [Config file](./src/data/resume.tsx) and make changes
+```ts
+preset: "designer",   // "developer" | "designer" | "videoCreator"
+site: {
+  theme: "orchid",    // "mono" | "ocean" | "forest" | "sunset" | "orchid"
+  colorMode: "system" // "light" | "dark" | "system"
+}
+```
 
-# License
+Any section you have not written yourself shows the preset's sample content, and a small "Sample content" note appears at the bottom of the page until you replace it. That way you don't publish fake testimonials by accident.
 
-Licensed under the [MIT license](https://github.com/dillionverma/portfolio/blob/main/LICENSE.md).
+To replace a section such as `projects`, copy it from `src/presets/developer.ts` (or `designer.ts`, `video-creator.ts`) into `portfolio.config.ts` and edit it.
+
+### Turn sections on or off
+
+```ts
+sections: {
+  services: false,       // hidden
+  testimonials: false,   // hidden
+  // ...the rest stay true
+},
+sectionOrder: ["hero", "projects", "about", "contact"], // optional
+```
+
+### Videos
+
+```ts
+video: { url: "https://www.youtube.com/watch?v=VIDEO_ID", title: "My showreel" }
+video: { url: "https://vimeo.com/123456", title: "Brand film" }
+video: { url: "/videos/clip.mp4", title: "Product demo" } // file in public/videos
+```
+
+YouTube and Vimeo players only load after a visitor taps play, which keeps the page fast.
+
+### Your own domain and URL
+
+Set `site.url` to your address (for example `"https://janedoe.com"`). If you leave it empty, the site uses your Vercel address automatically. You can also set the `NEXT_PUBLIC_SITE_URL` environment variable in Vercel instead. See [`.env.example`](./.env.example). The site needs no API keys or secrets.
+
+### Blog
+
+Posts are Markdown (`.mdx`) files in the `content` folder. The samples show the format. Set `site.blog: false` to remove the blog completely.
+
+## What was improved over the original
+
+This project started as a fork of [dillionverma/portfolio](https://github.com/dillionverma/portfolio) (now maintained at magicuidesign/portfolio). It is a great single-person portfolio. This version turns it into a reusable template.
+
+| Area | Before | After |
+| --- | --- | --- |
+| Security | Next.js 16.1.1 and dependencies with 84 known advisories (5 critical) | Next.js 16.5.2, all packages updated, `pnpm audit` reports none |
+| Setup | Data mixed with React components; some text hard-coded in components | One commented config file; components never need editing |
+| Content | Original owner's name, photo, employers and links | Removed; fake placeholder data and generated images |
+| Sections | 6 fixed sections | 10 sections, each toggleable, auto-hiding when empty, reorderable |
+| Looks | 1 color scheme | 5 themes × light/dark, optional visitor theme picker |
+| Media | Images and autoplay video | Images, lazy YouTube/Vimeo/file video, downloadable CV |
+| SEO | Basic metadata; social image loaded the avatar from the owner's live domain | Canonical URLs, JSON-LD, sitemap, robots.txt, manifest, favicon and OG images built from config |
+| Speed | Content hidden until JavaScript loaded; two canvas animations | CSS-only animations; content shows without JavaScript |
+| Accessibility | Icon buttons without names, small tap targets, no reduced-motion support | Labelled buttons, skip link, 40px+ tap targets, reduced-motion support |
+| Reliability | Contact section crashed if the X link was removed; blog crash without posts | Every section handles missing data; blog can be turned off |
+| Tests | None | Lint, typecheck, 26 automated tests and a CI workflow |
+
+Lighthouse (mobile, run locally on the same machine): **Performance 73 → 92, Accessibility 82 → 100, Best Practices 96 → 100, SEO 100 → 100.**
+
+Open issues from the original repo that this version addresses: broken LICENSE link (#19), unused icons (#21), unused `location` fields (#23), work links not used (#22), inconsistent new-tab behaviour for social links (#26), crash without a blog (#4), missing environment variable docs (#30), and optional Google Analytics (#28).
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 20.9 or newer.
+
+```bash
+git clone https://github.com/create4chris-source/portfolio my-portfolio
+cd my-portfolio
+corepack enable      # gives you the right pnpm version
+pnpm install
+pnpm dev             # open http://localhost:3000
+```
+
+Other commands:
+
+| Command | What it does |
+| --- | --- |
+| `pnpm build` | Production build |
+| `pnpm lint` | Check code style |
+| `pnpm typecheck` | Check types (catches typos in your config) |
+| `pnpm test` | Run the automated tests |
+| `pnpm check` | All of the above |
+
+## Project layout
+
+```
+portfolio.config.ts     ← edit this
+public/                 ← your photos, videos, CV
+content/                ← blog posts (optional)
+src/presets/            ← the three sample presets
+src/components/         ← page sections (no need to touch)
+src/app/globals.css     ← color themes
+```
+
+## Credits and license
+
+- Based on [dillionverma/portfolio](https://github.com/dillionverma/portfolio) by Dillion Verma, MIT license.
+- Built with [Next.js](https://nextjs.org), [Tailwind CSS](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) patterns, [Lucide](https://lucide.dev) and [Simple Icons](https://simpleicons.org).
+- Sample videos in the Video Creator preset are *Big Buck Bunny* and *Sintel* by the Blender Foundation (CC BY 3.0).
+
+Released under the [MIT License](./LICENSE). Copyright (c) 2024 Dillion Verma, copyright (c) 2026 Christian Ekong.
