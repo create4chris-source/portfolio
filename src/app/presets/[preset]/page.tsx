@@ -3,6 +3,7 @@ import { Portfolio } from "@/components/portfolio";
 import { portfolio, rawConfig, resolvePortfolio } from "@/lib/config";
 import type { PresetName } from "@/lib/config/types";
 import { PRESET_META } from "@/presets";
+import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -27,11 +28,11 @@ export async function generateMetadata({ params }: { params: Promise<{ preset: s
   const name = findPreset((await params).preset);
   if (!name) return {};
   const p = resolvePortfolio(rawConfig, { preset: name, presetOnly: true });
-  return {
+  return pageMetadata({
+    path: `/presets/${PRESET_META[name].slug}`,
     title: `${PRESET_META[name].label} preset`,
     description: `Demo of the ${PRESET_META[name].label} preset: ${p.profile.name}, ${p.profile.role}.`,
-    alternates: { canonical: `/presets/${PRESET_META[name].slug}` },
-  };
+  });
 }
 
 export default async function PresetPage({ params }: { params: Promise<{ preset: string }> }) {

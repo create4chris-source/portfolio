@@ -9,7 +9,8 @@ export async function loadImage(src?: string): Promise<string | undefined> {
   if (!src) return undefined;
   try {
     if (isExternalUrl(src)) {
-      const res = await fetch(src);
+      // Never let a slow image server stall the build.
+      const res = await fetch(src, { signal: AbortSignal.timeout(8000) });
       if (!res.ok) return undefined;
       const type = res.headers.get("content-type") ?? "image/png";
       if (!/png|jpe?g|svg/.test(type)) return undefined;

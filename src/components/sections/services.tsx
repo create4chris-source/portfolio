@@ -7,8 +7,8 @@ export function ServicesSection({ p, index }: { p: ResolvedPortfolio; index: num
   return (
     <Section id="services" title={services.title ?? "Services"} subtitle={services.subtitle} index={index}>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {services.items.map((s) => (
-          <li key={s.title} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+        {services.items.map((s, i) => (
+          <li key={`${s.title}-${i}`} className="flex flex-col gap-3 rounded-xl border bg-card p-5">
             <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
               <ServiceIconSvg icon={s.icon} className="size-5" />
             </span>

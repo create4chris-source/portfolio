@@ -53,7 +53,9 @@ export function ContactSection({ p, index }: { p: ResolvedPortfolio; index: numb
                 Message
                 <textarea name="message" required rows={4} className={fieldCls} />
               </label>
-              <button type="submit" className="h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              {/* Spam trap: hidden from people, filled in by bots. Formspree discards messages that fill it in. */}
+              <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+              <button type="submit" className="h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 Send message
               </button>
             </form>

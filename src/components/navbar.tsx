@@ -48,7 +48,7 @@ export function Navbar({ p, homeHref = "/" }: { p: ResolvedPortfolio; homeHref?:
         {socials.length > 0 && <Divider />}
         {socials.map((s, i) => (
           // On very narrow phones only the first two social links fit in the bar.
-          <DockLink key={s.url} href={s.url} label={s.label ?? SOCIAL_LABELS[s.icon]} className={i >= 2 ? "max-[400px]:hidden" : undefined}>
+          <DockLink key={`${s.url}-${i}`} href={s.url} label={s.label ?? SOCIAL_LABELS[s.icon]} className={i >= 2 ? "max-[400px]:hidden" : undefined}>
             <SocialIconSvg icon={s.icon} className="size-[18px]" />
           </DockLink>
         ))}

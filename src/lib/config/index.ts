@@ -27,13 +27,23 @@ const CONTENT_KEYS: ContentKey[] = [
   "socials",
 ];
 
-/** Work out the public URL: env var, then config, then Vercel, then localhost. */
+/**
+ * Work out the public URL: env var, then config, then Vercel, then localhost.
+ * Forgiving about how it was typed: "yourname.com" becomes "https://yourname.com".
+ */
 export function resolveSiteUrl(configured: string): string {
-  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL;
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const url =
-    fromEnv || configured || (vercel ? `https://${vercel}` : "http://localhost:3000");
-  return url.replace(/\/+$/, "");
+  let url = fromEnv || configured?.trim() || (vercel ? `https://${vercel}` : "http://localhost:3000");
+  if (!/^https?:\/\//i.test(url)) url = `https://${url.replace(/^\/+/, "")}`;
+  try {
+    const parsed = new URL(url);
+    return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, "");
+  } catch {
+    // An address the browser can't understand would crash the build. Fall back and say why.
+    console.warn(`portfolio.config.ts: site.url "${configured}" is not a valid web address. Using the default instead.`);
+    return vercel ? `https://${vercel}` : "http://localhost:3000";
+  }
 }
 
 function isDemoMode(config: PortfolioConfig) {

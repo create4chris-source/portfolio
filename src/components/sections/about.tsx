@@ -23,8 +23,8 @@ export function AboutSection({ p, index }: { p: ResolvedPortfolio; index: number
         </Md>
         {about.highlights && about.highlights.length > 0 && (
           <dl className="grid grid-cols-3 gap-2 sm:gap-3">
-            {about.highlights.map((h) => (
-              <div key={h.label} className="flex flex-col-reverse justify-end gap-1 rounded-xl border bg-card p-3 sm:p-4">
+            {about.highlights.map((h, i) => (
+              <div key={`${h.label}-${i}`} className="flex flex-col-reverse justify-end gap-1 rounded-xl border bg-card p-3 sm:p-4">
                 <dt className="text-xs text-muted-foreground">{h.label}</dt>
                 <dd className="text-2xl font-semibold tracking-tight text-primary">{h.value}</dd>
               </div>

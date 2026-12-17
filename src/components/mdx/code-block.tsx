@@ -1,110 +1,50 @@
 "use client";
 
-import { useState, useRef, useEffect, type ComponentProps } from "react";
-import { Copy, Check } from "lucide-react";
-import { Button } from "../ui/button";
-import { codeToHtml } from "shiki/bundle/web";
 import { cn } from "@/lib/utils";
+import { Check, Copy } from "lucide-react";
+import { isValidElement, useRef, useState, type ComponentProps } from "react";
 
-type CodeBlockProps = ComponentProps<"pre">;
-
-function extractLanguage(className?: string): string {
-  if (!className) return "plaintext";
-  const match = className.match(/language-([a-z0-9-]+)/i);
-  return match ? match[1] : "plaintext";
-}
-
-export function CodeBlock({ children, ...props }: CodeBlockProps) {
+/**
+ * A code block from a blog post. The colors are added at build time
+ * (src/lib/rehype-shiki.ts); this only adds the file name bar and a copy button.
+ */
+export function CodeBlock({ children, className, ...props }: ComponentProps<"pre">) {
   const [copied, setCopied] = useState(false);
-  const [{ html, className, title }, setRenderState] = useState<{
-    html: string;
-    className: string;
-    title: string | null;
-  }>({ html: "", className: "", title: null });
   const preRef = useRef<HTMLPreElement>(null);
+  const title = isValidElement<{ "data-title"?: string }>(children) ? children.props["data-title"] : undefined;
 
-  useEffect(() => {
-    const pre = preRef.current;
-    const codeEl = pre?.querySelector("code");
-    if (!pre || !codeEl) return;
-
-    const codeText = codeEl.textContent || "";
-    const lang = extractLanguage(codeEl.className);
-    const nextTitle = codeEl.getAttribute("data-title");
-    const nextClassName = codeEl.className || "";
-
-    void codeToHtml(codeText, {
-      lang: lang as any,
-      themes: {
-        light: "github-light",
-        dark: "github-dark",
-      },
-      defaultColor: false,
-    })
-      .then((html) => {
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(html, "text/html");
-        setRenderState({
-          html: doc.querySelector("code")?.innerHTML ?? "",
-          className: nextClassName,
-          title: nextTitle,
-        });
-      })
-      .catch((error) => {
-        console.error("Failed to highlight code:", error);
-        setRenderState({ html: "", className: nextClassName, title: nextTitle });
-      });
-  }, [children]);
-
-  const handleCopy = async () => {
-    const code = preRef.current?.textContent || "";
+  const copy = async () => {
+    // Copy only the code, never the file name bar.
+    const code = preRef.current?.querySelector("code")?.textContent ?? "";
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy code:", error);
+    } catch {
+      /* clipboard blocked: the visitor can still select the text */
     }
   };
 
   return (
-    <div className="group relative rounded-xl overflow-hidden border border-border">
-      <pre
-        ref={preRef}
-        {...props}
-        className={cn("p-0! m-0! overflow-x-auto", props.className)}
+    <div className="not-prose group relative my-6 overflow-hidden rounded-xl border border-border text-sm">
+      {title && <div className="border-b border-border bg-muted/50 px-4 py-2.5 font-mono text-xs font-medium text-foreground">{title}</div>}
+      <pre ref={preRef} {...props} className={cn("m-0 overflow-x-auto p-4 leading-relaxed", className)}>
+        {children}
+      </pre>
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={copied ? "Copied" : "Copy code"}
+        className={cn(
+          "absolute right-2 flex size-9 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:opacity-0 lg:group-hover:opacity-100",
+          title ? "top-11" : "top-2",
+        )}
       >
-        {title && (
-          <div className="p-3 text-xs font-medium border-b border-border rounded-t-xl bg-muted/50 text-foreground">
-            {title}
-          </div>
-        )}
-
-        <Button
-          onClick={handleCopy}
-          variant="outline"
-          size="icon"
-          className={cn("absolute size-8 text-primary cursor-pointer right-3 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity rounded-md border border-border shadow-none", title ? "top-13" : "top-3", props.className)}
-          aria-label="Copy code"
-        >
-          {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-        </Button>
-        {html && (
-          <div className="p-3">
-            <code
-              className={`shiki ${className}`}
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
-          </div>
-        )}
-
-        {!html && (
-          <div className="p-4">
-            {children}
-          </div>
-        )}
-      </pre >
-    </div >
+        {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+      </button>
+      <span role="status" className="sr-only">
+        {copied ? "Code copied" : ""}
+      </span>
+    </div>
   );
 }
-

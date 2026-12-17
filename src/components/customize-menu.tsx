@@ -32,6 +32,7 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
   const [theme, setThemeState] = useState<ThemeName>(defaultTheme);
   const ref = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
   useEffect(() => {
@@ -43,11 +44,17 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
 
   useEffect(() => {
     if (!open) return;
+    // Move keyboard focus into the panel so it can be used without a mouse.
+    panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (!ref.current?.contains(t) && !panelRef.current?.contains(t)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -64,6 +71,7 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
   return (
     <div ref={ref} className="relative">
       <button
+        ref={buttonRef}
         type="button"
         className={className}
         aria-label="Customize theme"

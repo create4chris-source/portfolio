@@ -68,8 +68,8 @@ function ProjectCard({ project }: { project: ProjectItem }) {
         </Md>
         {project.tags && project.tags.length > 0 && (
           <ul className="mt-auto flex flex-wrap gap-1.5" aria-label="Tags">
-            {project.tags.map((t) => (
-              <li key={t} className="rounded-md border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            {project.tags.map((t, j) => (
+              <li key={`${t}-${j}`} className="rounded-md border px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                 {t}
               </li>
             ))}
@@ -77,9 +77,9 @@ function ProjectCard({ project }: { project: ProjectItem }) {
         )}
         {project.links && project.links.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            {project.links.map((l) => (
+            {project.links.map((l, j) => (
               <a
-                key={l.href}
+                key={`${l.href}-${j}`}
                 {...linkProps(l.href)}
                 className="inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
               >

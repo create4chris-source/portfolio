@@ -26,15 +26,17 @@ export function ExperienceSection({ p, index }: { p: ResolvedPortfolio; index: n
                   {job.location && <> · {job.location}</>}
                 </p>
               </div>
-              <p className="flex-none text-xs tabular-nums text-muted-foreground sm:pt-1">
-                {job.start} – {job.end ?? "Present"}
-              </p>
+              {(job.start || job.end) && (
+                <p className="flex-none text-xs tabular-nums text-muted-foreground sm:pt-1">
+                  {job.start ? `${job.start} – ${job.end ?? "Present"}` : job.end}
+                </p>
+              )}
             </div>
             {job.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{job.description}</p>}
             {job.highlights && job.highlights.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-primary">
-                {job.highlights.map((h) => (
-                  <li key={h}>{h}</li>
+                {job.highlights.map((h, j) => (
+                  <li key={j}>{h}</li>
                 ))}
               </ul>
             )}

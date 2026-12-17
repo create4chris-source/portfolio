@@ -1,11 +1,17 @@
 import { defineConfig } from "@playwright/test";
 
 /**
- * Browser tests for /builder. Run `pnpm build` first, then `pnpm test:e2e`.
- * To test a deployed copy instead: E2E_BASE_URL=https://example.com/ pnpm test:e2e
+ * Browser tests. Three ways to run them:
+ *   pnpm build && pnpm test:e2e                       -> against `next start`
+ *   pnpm build:static && E2E_STATIC=1 pnpm test:e2e   -> against the static export in /out
+ *       (set NEXT_PUBLIC_BASE_PATH=/portfolio for both commands to mimic GitHub Pages)
+ *   E2E_BASE_URL=https://example.com/ pnpm test:e2e   -> against a deployed copy
  */
 const external = process.env.E2E_BASE_URL;
-const baseURL = external ? external.replace(/\/?$/, "/") : "http://localhost:3100/";
+const staticExport = process.env.E2E_STATIC === "1";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const port = staticExport ? 3200 : 3100;
+const baseURL = external ? external.replace(/\/?$/, "/") : `http://localhost:${port}${staticExport ? basePath : ""}/`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -19,5 +25,10 @@ export default defineConfig({
   ],
   webServer: external
     ? undefined
-    : { command: "pnpm start --port 3100", url: "http://localhost:3100/builder", reuseExistingServer: !process.env.CI, timeout: 60_000 },
+    : {
+        command: staticExport ? `node scripts/serve-static.mjs ${port} ${basePath}` : `pnpm start --port ${port}`,
+        url: `${baseURL}builder/`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+      },
 });

@@ -1,4 +1,5 @@
 import { portfolio } from "@/lib/config";
+import { pageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BlogList, getTotalPages } from "@/components/blog-list";
@@ -15,10 +16,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ page: string }> }): Promise<Metadata> {
   const { page } = await params;
-  return {
-    title: `Blog · page ${page}`,
-    alternates: { canonical: `/blog/page/${page}` },
-  };
+  return pageMetadata({ path: `/blog/page/${page}`, title: `Blog · page ${page}`, description: `Writing by ${portfolio.profile.name}.` });
 }
 
 export default async function BlogPagedPage({ params }: { params: Promise<{ page: string }> }) {

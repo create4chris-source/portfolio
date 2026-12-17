@@ -15,18 +15,22 @@ export function MediaContainer({
   className = "",
 }: MediaContainerProps) {
   return (
-    <div className={`ring-4 ring-muted w-full h-[300px] rounded-lg overflow-hidden flex items-center justify-center ${className}`}>
+    <div className={`not-prose my-6 flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg ring-4 ring-muted ${className}`}>
       {type === "image" ? (
         <img
           src={withBase(src)}
           alt={alt}
-          className="w-full h-full object-cover object-center max-w-full max-h-full"
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover object-center"
         />
       ) : (
         <video
           src={withBase(src)}
-          className="w-full h-full object-cover object-center max-w-full max-h-full"
+          className="size-full object-cover object-center"
           controls
+          playsInline
+          preload="metadata"
         />
       )}
     </div>

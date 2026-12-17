@@ -4,7 +4,7 @@
 import type { VideoMedia } from "@/lib/config/types";
 import { cn, withBase } from "@/lib/utils";
 import { Play } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Parsed =
   | { kind: "youtube"; id: string }
@@ -42,17 +42,7 @@ export function VideoEmbed({ video, className, variant = "player" }: Props) {
     return (
       <div className={frame}>
         {variant === "cover" ? (
-          <video
-            src={withBase(parsed.src)}
-            poster={withBase(video.poster)}
-            className="size-full object-cover"
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            aria-label={video.title}
-          />
+          <CoverVideo src={withBase(parsed.src)} poster={withBase(video.poster)} title={video.title} />
         ) : (
           <video
             src={withBase(parsed.src)}
@@ -114,5 +104,45 @@ export function VideoEmbed({ video, className, variant = "player" }: Props) {
         {video.title}
       </span>
     </button>
+  );
+}
+
+/**
+ * Silent looping preview. It only starts playing when the visitor hasn't
+ * asked their device to reduce motion; otherwise it shows a still frame with
+ * controls so they can play it themselves.
+ */
+function CoverVideo({ src, poster, title }: { src: string; poster?: string; title: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      setReduced(query.matches);
+      el.muted = true;
+      if (query.matches) el.pause();
+      else void el.play().catch(() => {});
+    };
+    apply();
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
+  }, []);
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      className="size-full object-cover"
+      muted
+      loop
+      playsInline
+      controls={reduced}
+      preload="metadata"
+      aria-label={title}
+    />
   );
 }

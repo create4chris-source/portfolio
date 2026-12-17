@@ -7,10 +7,10 @@ export function SocialLinks({ socials }: { socials: SocialLink[] }) {
   if (!socials?.length) return null;
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Social links">
-      {socials.map((s) => {
+      {socials.map((s, i) => {
         const label = s.label ?? SOCIAL_LABELS[s.icon];
         return (
-          <li key={s.url}>
+          <li key={`${s.url}-${i}`}>
             <a
               {...linkProps(s.url)}
               aria-label={label}

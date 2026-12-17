@@ -113,7 +113,21 @@ Set `site.url` to your address (for example `"https://janedoe.com"`). If you lea
 
 ### Blog
 
-Posts are Markdown (`.mdx`) files in the `content` folder. The samples show the format. Set `site.blog: false` to remove the blog completely.
+Posts are Markdown (`.mdx`) files in the `content` folder. Set `site.blog: false` to remove the blog completely. Each post starts with a few lines like these:
+
+```md
+---
+title: "My first post"
+publishedAt: "2026-01-15"
+summary: "One sentence that shows in the post list and in link previews."
+---
+
+Write the post here. **Markdown** works.
+```
+
+You can also add `updatedAt`, `author` and `image` (a cover for link previews, for example `"/blog/cover.png"` in `public/blog`). The file name becomes the address: `content/my-first-post.mdx` is `/blog/my-first-post`.
+
+Code blocks get colors when the site is built, so readers don't download a highlighter. Put a file name after the language to show it above the code: ` ```ts title="utils.ts" `.
 
 ### Host on GitHub Pages instead of Vercel
 
@@ -137,7 +151,7 @@ This project started as a fork of [dillionverma/portfolio](https://github.com/di
 
 | Area | Before | After |
 | --- | --- | --- |
-| Security | Next.js 16.1.1 and dependencies with 84 known advisories (5 critical) | Next.js 16.5.2, all packages updated, `pnpm audit` reports none |
+| Security | Next.js 16.1.1 and dependencies with 84 known advisories (5 critical) | Next.js 16.5.3, all packages updated, `pnpm audit` reports none |
 | Setup | Data mixed with React components; some text hard-coded in components | One commented config file; components never need editing |
 | Content | Original owner's name, photo, employers and links | Removed; fake placeholder data and generated images |
 | Sections | 6 fixed sections | 10 sections, each toggleable, auto-hiding when empty, reorderable |
@@ -147,7 +161,7 @@ This project started as a fork of [dillionverma/portfolio](https://github.com/di
 | Speed | Content hidden until JavaScript loaded; two canvas animations | CSS-only animations; content shows without JavaScript |
 | Accessibility | Icon buttons without names, small tap targets, no reduced-motion support | Labelled buttons, skip link, 40px+ tap targets, reduced-motion support |
 | Reliability | Contact section crashed if the X link was removed; blog crash without posts | Every section handles missing data; blog can be turned off |
-| Tests | None | Lint, typecheck, 26 automated tests and a CI workflow |
+| Tests | None | Lint, typecheck, unit tests, and browser tests (accessibility scan, broken links, phone layout) on both the Vercel-style and GitHub Pages builds in CI |
 
 Lighthouse (mobile, run locally on the same machine): **Performance 73 → 92, Accessibility 82 → 100, Best Practices 96 → 100, SEO 100 → 100.**
 
@@ -174,8 +188,8 @@ Other commands:
 | `pnpm lint` | Check code style |
 | `pnpm typecheck` | Check types (catches typos in your config) |
 | `pnpm test` | Run the automated tests |
-| `pnpm test:e2e` | Browser tests for the config builder at phone and desktop sizes (run `pnpm build` first) |
-| `pnpm check` | All of the above |
+| `pnpm check` | Lint, typecheck, tests and build in one go |
+| `pnpm test:e2e` | Browser tests at phone and desktop sizes: the config builder, an accessibility scan of every page, and broken-link checks. Run `pnpm build` first. To test the GitHub Pages version: `pnpm build:static`, then `E2E_STATIC=1 pnpm test:e2e` |
 
 ## Project layout
 
@@ -188,7 +202,7 @@ src/components/         ← page sections (no need to touch)
 src/app/globals.css     ← color themes
 src/app/builder/        ← the /builder form page
 src/lib/builder/        ← turns the form into portfolio.config.ts (and reads it back)
-e2e/                    ← browser tests for the builder
+e2e/                    ← browser tests (builder, accessibility, links)
 ```
 
 ## Credits and license

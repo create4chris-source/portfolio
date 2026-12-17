@@ -25,7 +25,15 @@ jobs:
       - run: pnpm build
 
   e2e:
+    name: e2e (${{ matrix.target }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [server, static]
+    env:
+      # Demo mode builds the preset pages too, so they get tested.
+      NEXT_PUBLIC_DEMO_MODE: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -35,5 +43,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm build
-      - run: pnpm test:e2e
+      - if: matrix.target == 'server'
+        run: pnpm build && pnpm test:e2e
+      # Same build as GitHub Pages: plain files under a /portfolio sub-folder.
+      - if: matrix.target == 'static'
+        run: pnpm build:static && pnpm test:e2e
+        env:
+          E2E_STATIC: "1"
+          NEXT_PUBLIC_BASE_PATH: /portfolio
