@@ -45,41 +45,41 @@ You need about ten minutes, an email address, and these two websites:
 - **The form:** [create4chris-source.github.io/portfolio/builder](https://create4chris-source.github.io/portfolio/builder/)
 - **GitHub:** [github.com](https://github.com/signup), which stores your site and puts it online for free
 
-### 1. Fill in the form
+### Part 1: fill in the form
 
-1. Open [the form](https://create4chris-source.github.io/portfolio/builder/) and pick a template and a color.
-2. Tap **Next** and replace the made-up details with yours: name, photo, a few words about you, your projects. **Preview** shows how it looks.
-3. On the last step, tap **Remove all sample content** if it's there.
+1. Open [the form](https://create4chris-source.github.io/portfolio/builder/). Pick a template and a color, then tap **Next**.
+2. Type your details over the made-up ones. Tap **Preview** to see your site.
+3. On the last page, tap **Remove all sample content**. What you typed stays.
 
-What you type is saved in that browser, so you can stop and come back.
+You can stop and come back. The form remembers everything on that phone or computer.
 
-### 2. Put it online
+### Part 2: put it online
 
-The last step of the form has a button for each of these. Type your GitHub username there first, so the buttons open the right pages.
+Stay on the last page of the form. It has a button for every step below, and you tick each one off as you go.
 
-1. **Make a free GitHub account**, if you don't have one.
-2. **Create my copy.** Check that it says **Public**, then tap **Create repository**.
-3. **Open the Pages settings.** Set **Source** to **GitHub Actions**.
-4. **Upload your pictures.** Save them from the form, then pick them on the upload page and tap **Commit changes**. This step only appears if you added a picture or a CV.
-5. **Paste in your details.** Tap **Copy my details**, then **Open my file**. Select everything in the file, paste, and tap **Commit changes**.
-6. **Open your site.** After about three minutes it's at `https://<your-username>.github.io`.
+1. **Get a free GitHub account.** Type your username in the box.
+2. **Make your copy.** Tap **Make my copy**, check that **Public** is chosen, and tap **Create repository**.
+3. **Switch the website on.** Tap **Open the website settings**. Under **Source**, choose **GitHub Actions**.
+4. **Send your pictures.** Save each one, tap **Open the upload page**, choose them, and tap **Commit changes**. ("Commit" is GitHub's word for save.) You only see this step if you added pictures or a CV.
+5. **Put your details in.** Tap **Copy my details**, then **Open my file**. Select all the text, paste, and tap **Commit changes** twice.
+6. **See your site.** Wait three minutes, then open `https://<your-username>.github.io`.
 
-### Change something later
+To change something later, open the form on the same device, make the change, and do step 5 again.
 
-Open the form again on the same device, edit, and repeat the paste step. On another device, copy your `portfolio.config.ts` from GitHub first and load it in step 1 of the form under **Continue from a file you already have**.
+### If you get stuck
 
-### If something goes wrong
-
-| What you see | What to do |
+| Problem | What to do |
 | --- | --- |
-| A link opens the GitHub app | Hold the link down and open it in a new browser tab. The app can't do these steps. |
-| "404" at your address | Wait three minutes. Then check that **Settings → Pages → Source** says **GitHub Actions**, and look for a green tick under **Actions**. If the last run did nothing, open **GitHub Pages** there and tap **Run workflow**. |
-| A red cross under **Actions** | Part of the file is missing. Copy your details from the form and paste them over the whole file again. |
-| Your photo doesn't show | It has to be in the `public` folder, with exactly the name the form gave it. |
+| A button opens the GitHub app | Hold your finger on it and open it in a new tab. The app can't do these steps. |
+| GitHub says "404" | Sign in to GitHub, and check the username you typed in the form. |
+| Your site doesn't open | Wait five minutes. Check that **Source** says **GitHub Actions**, then do step 5 again. |
+| Red cross on GitHub's **Actions** page | Some text went missing. Do step 5 again and select all the old text first. |
+| A picture is missing | Send it again without changing its name. |
+| You're on a different phone or computer | Open `portfolio.config.ts` in your copy on GitHub and copy all of it. In the form, tap **Continue from a file you already have** and paste it. |
 
 ### Prefer Vercel, or editing by hand?
 
-The **Deploy with Vercel** button at the top copies the template and puts it online in one go. You can use the form with it too: type your repository's name under step 2 of the last page, and skip the Pages step.
+The **Deploy with Vercel** button at the top copies the template and puts it online in one go. You can use the form with it too: type the name of your copy under step 2, and skip step 3.
 
 Everything on your page comes from [`portfolio.config.ts`](./portfolio.config.ts), and every setting has a comment. Edit it directly if you like. Pictures and your CV go in the `public` folder: `avatar: "/me.jpg"` means `public/me.jpg`.
 

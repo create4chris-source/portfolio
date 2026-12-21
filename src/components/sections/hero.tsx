@@ -32,7 +32,7 @@ export function HeroSection({ p }: { p: ResolvedPortfolio }) {
         </h1>
         <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sm:mt-12 lg:grid-cols-12 lg:gap-x-10">
           <div className="col-span-2 space-y-8 lg:col-span-6 lg:pb-16">
-            <p className="max-w-[46ch] text-pretty text-lg leading-relaxed sm:text-xl">{fillName(hero.intro, profile.name)}</p>
+            {hero.intro && <p className="max-w-[46ch] text-pretty text-lg leading-relaxed sm:text-xl">{fillName(hero.intro, profile.name)}</p>}
             {(buttons.length > 0 || profile.cv) && (
               <div className="flex flex-wrap gap-3">
                 {buttons.map((b, i) => (

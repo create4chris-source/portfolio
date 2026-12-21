@@ -105,16 +105,16 @@ test("the preview follows what you type and the theme you pick", async ({ page }
 
 test("GitHub links are built from the username", async ({ page }) => {
   await step(page, "Publish");
-  await expect(page.getByText("Create my copy (add your username in step 1)")).toBeVisible();
+  await expect(page.getByText("Make my copy (type your username first)")).toBeVisible();
   await page.getByLabel("Your GitHub username").fill("https://github.com/Sample-User");
-  const copy = page.getByRole("link", { name: "Create my copy" });
+  const copy = page.getByRole("link", { name: "Make my copy" });
   await expect(copy).toHaveAttribute("href", /github\.com\/new\?template_owner=create4chris-source&template_name=portfolio&owner=Sample-User&name=sample-user\.github\.io&visibility=public/);
-  await expect(page.getByRole("link", { name: "Open the Pages settings" })).toHaveAttribute("href", "https://github.com/Sample-User/sample-user.github.io/settings/pages");
+  await expect(page.getByRole("link", { name: "Open the website settings" })).toHaveAttribute("href", "https://github.com/Sample-User/sample-user.github.io/settings/pages");
   await expect(page.getByRole("link", { name: "Open my file" })).toHaveAttribute("href", "https://github.com/Sample-User/sample-user.github.io/edit/main/portfolio.config.ts");
   await expect(page.getByRole("link", { name: "sample-user.github.io", exact: true })).toHaveAttribute("href", "https://sample-user.github.io/");
 
   await page.getByText("want another name?").click();
-  await page.getByLabel("Repository name").fill("my-site");
+  await page.getByLabel("Name of your copy").fill("my-site");
   await expect(page.getByRole("link", { name: "sample-user.github.io/my-site" })).toHaveAttribute("href", "https://sample-user.github.io/my-site/");
 
   await page.getByLabel("Your GitHub username").fill("not a name!");
@@ -161,6 +161,14 @@ test("progress is saved, and old forms get the new sample name", async ({ page }
   await page.reload();
   await step(page, "You");
   await expect(page.getByLabel("Full name")).toHaveValue("Christian Example");
+});
+
+test("after a reload you are back on the same step, with your ticks", async ({ page }) => {
+  await step(page, "Publish");
+  await page.getByLabel("Done: Make your copy").check();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2, name: "Put it online" })).toBeVisible();
+  await expect(page.getByLabel("Done: Make your copy")).toBeChecked();
 });
 
 test("imports an existing config and reports bad text", async ({ page }) => {

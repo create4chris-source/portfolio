@@ -8,9 +8,9 @@ import { Geist_Mono, Mona_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-// latin-ext and vietnamese cover names such as Ṣadé, Nguyễn or Łukasz. Browsers
-// only download those parts when a page uses the letters.
-const sans = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans", display: "swap" });
+// Covers names such as Nguyễn, Łukasz or Ẹniọlá. A few letters, like the Yoruba
+// Ṣ, aren't in this typeface; those use the device's own sans-serif.
+const sans = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans", display: "swap", fallback: ["system-ui", "Roboto", "Arial", "sans-serif"] });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 const { site, profile, hero } = portfolio;

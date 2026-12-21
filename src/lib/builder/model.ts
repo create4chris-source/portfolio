@@ -55,7 +55,7 @@ export const DEFAULT_SITE: SiteSettings = {
   showModeToggle: true,
   showThemePicker: false,
   showPresetSwitcher: false,
-  blog: true,
+  blog: false, // the posts in /content are samples, so the blog starts switched off
   keywords: ["portfolio"],
 };
 

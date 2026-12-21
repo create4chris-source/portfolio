@@ -348,7 +348,7 @@ export function MoreStep({ form }: { form: Form }) {
       </Group>
       <Group title="Site settings">
             <CheckField label="Show the light/dark switch" checked={state.site.showModeToggle} onChange={(v) => edit((d) => void (d.site.showModeToggle = v))} />
-        <CheckField label="Turn on the blog" hint="Posts live in the content folder." checked={state.site.blog} onChange={(v) => edit((d) => void (d.site.blog = v))} />
+        <CheckField label="Turn on the blog" hint="It starts with the template's own posts. Replace the files in the content folder with yours first." checked={state.site.blog} onChange={(v) => edit((d) => void (d.site.blog = v))} />
         <TextField label="Site address" type="url" placeholder="https://yourname.com" hint="Leave empty to use your Vercel or GitHub Pages address." value={state.site.url} onChange={(v) => edit((d) => void (d.site.url = v))} />
         <TextField label="Language code" placeholder="en" value={state.site.language} onChange={(v) => edit((d) => void (d.site.language = v))} />
         <ListField label="Search keywords" value={state.site.keywords} onChange={(v) => edit((d) => void (d.site.keywords = v))} />

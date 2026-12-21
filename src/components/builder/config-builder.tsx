@@ -7,7 +7,7 @@ import { PublishStep } from "@/components/builder/publish-step";
 import { MoreStep, WorkStep, YouStep } from "@/components/builder/steps";
 import { TemplateStep } from "@/components/builder/template-step";
 import { cleanContent, coerceContent, stateFromPreset, type BuilderState } from "@/lib/builder/model";
-import { clearSaved, loadPhotos, loadState, PHOTOS_KEY, save, STORAGE_KEY, type Photos } from "@/lib/builder/storage";
+import { clearSaved, loadPhotos, loadPlace, loadState, PHOTOS_KEY, PLACE_KEY, save, STORAGE_KEY, type Photos } from "@/lib/builder/storage";
 import { PRESET_NAMES, type PresetName } from "@/lib/config/types";
 import { cn, withBase } from "@/lib/utils";
 import { PRESET_META, PRESETS } from "@/presets";
@@ -19,7 +19,7 @@ const STEPS = [
   { name: "You", title: "Tell people who you are", text: "Replace the made-up details with yours." },
   { name: "Work", title: "Show your work", text: "Two or three good projects are plenty. The first one gets the most room." },
   { name: "More", title: "Add more, if you want", text: "All of this is optional. Open what you need and skip the rest." },
-  { name: "Publish", title: "Put it online", text: "About ten minutes the first time, and free. You can do all of it on a phone." },
+  { name: "Publish", title: "Put it online", text: "Do these in order. Each button opens the right page on GitHub, then you come back here. It's free and takes about ten minutes." },
 ];
 
 const PREVIEW = "/builder/preview/";
@@ -56,6 +56,8 @@ export function ConfigBuilder() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setState(start);
     setPhotos(loadPhotos());
+    // Phones often reload a page after a visit to another tab. Come back to the same step.
+    if (!slug) setStep(Math.min(Math.max(loadPlace().step, 0), STEPS.length - 1));
     setLoaded(true);
   }, []);
 
@@ -88,6 +90,7 @@ export function ConfigBuilder() {
 
   const go = (to: number) => {
     setStep(to);
+    save(PLACE_KEY, JSON.stringify({ ...loadPlace(), step: to }));
     setNotice("");
     requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "instant" });

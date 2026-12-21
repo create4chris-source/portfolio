@@ -17,6 +17,7 @@ import {
   THEME_NAMES,
   type PortfolioConfig,
 } from "@/lib/config/types";
+import { cleanContent, stateFromPreset } from "@/lib/builder/model";
 import { githubLinks } from "@/lib/builder/github";
 import { findSampleSections, removeSamples } from "@/lib/config/samples";
 import { THEMES } from "@/lib/themes";
@@ -138,6 +139,20 @@ describe("removing samples", () => {
     assert.equal(cleaned.profile.avatar, undefined);
     assert.deepEqual(findSampleSections(cleaned), []);
   });
+});
+
+describe("removing samples from an untouched form", () => {
+  for (const preset of PRESET_NAMES) {
+    it(`${preset}: nothing made up is left except the name`, () => {
+      // The form stores empty lists where a preset has nothing, so go through it.
+      const cleaned = cleanContent(removeSamples(stateFromPreset(preset).content));
+      assert.deepEqual(findSampleSections(cleaned), ["profile"]);
+      cleaned.profile.name = "Test Person";
+      assert.deepEqual(findSampleSections(cleaned), []);
+      assert.doesNotMatch(JSON.stringify(cleaned), /sample|placeholder|pretend|example|acme|globex/i);
+      assert.equal(cleaned.about.highlights, undefined);
+    });
+  }
 });
 
 describe("GitHub links", () => {

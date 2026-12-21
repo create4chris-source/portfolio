@@ -6,6 +6,9 @@ export const STORAGE_KEY = "portfolio-builder:v1";
 export const PHOTOS_KEY = "portfolio-builder:photos";
 export const GITHUB_KEY = "portfolio-builder:github";
 
+/** Which step of the form was open, and which publish steps are ticked off. */
+export const PLACE_KEY = "portfolio-builder:place";
+
 /** Picked photos, by the path the config uses: { "/photo.jpg": "data:image/jpeg;base64,..." } */
 export type Photos = Record<string, string>;
 
@@ -28,7 +31,7 @@ export function save(key: string, value: string): boolean {
 }
 
 export function clearSaved() {
-  for (const key of [STORAGE_KEY, PHOTOS_KEY]) {
+  for (const key of [STORAGE_KEY, PHOTOS_KEY, PLACE_KEY]) {
     try {
       localStorage.removeItem(key);
     } catch {
@@ -57,6 +60,20 @@ export function loadPhotos(): Photos {
     return Object.fromEntries(Object.entries(raw as object).filter(([, v]) => typeof v === "string" && v.startsWith("data:image/")));
   } catch {
     return {};
+  }
+}
+
+export interface Place {
+  step: number;
+  done: string[];
+}
+
+export function loadPlace(): Place {
+  try {
+    const raw = JSON.parse(read(PLACE_KEY) ?? "{}") as Partial<Place>;
+    return { step: Number.isInteger(raw.step) ? raw.step! : 0, done: Array.isArray(raw.done) ? raw.done.map(String) : [] };
+  } catch {
+    return { step: 0, done: [] };
   }
 }
 

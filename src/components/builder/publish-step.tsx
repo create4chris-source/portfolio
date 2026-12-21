@@ -6,7 +6,7 @@ import type { Form } from "@/components/builder/form";
 import { generateConfigSource } from "@/lib/builder/generate";
 import { cleanUser, githubLinks } from "@/lib/builder/github";
 import { cleanContent, toConfig } from "@/lib/builder/model";
-import { GITHUB_KEY, loadGitHub, save, usedPhotos } from "@/lib/builder/storage";
+import { GITHUB_KEY, loadGitHub, loadPlace, PLACE_KEY, save, usedPhotos } from "@/lib/builder/storage";
 import { findSampleSections, removeSamples } from "@/lib/config/samples";
 import type { ContentKey } from "@/lib/config/types";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,20 @@ export function PublishStep({ form }: { form: Form }) {
   const { state, edit, photos } = form;
   const source = useMemo(() => generateConfigSource(toConfig(state)), [state]);
   const samples = useMemo(() => findSampleSections(cleanContent(state.content), state.sections), [state]);
+  // A made-up name can't be removed, only replaced.
+  const canRemove = useMemo(() => JSON.stringify(cleanContent(removeSamples(state.content))) !== JSON.stringify(cleanContent(state.content)), [state.content]);
   const files = useMemo(() => usedPhotos(cleanContent(state.content), photos), [state.content, photos]);
   const cv = state.content.profile.cv?.url?.trim();
+  const hasCv = Boolean(cv?.startsWith("/")) && cv !== "/cv-example.pdf";
+  const [done, setDone] = useState(() => loadPlace().done);
+  const ticks: Ticks = {
+    done,
+    toggle: (id) => {
+      const next = done.includes(id) ? done.filter((d) => d !== id) : [...done, id];
+      setDone(next);
+      save(PLACE_KEY, JSON.stringify({ ...loadPlace(), done: next }));
+    },
+  };
   const [target, setTarget] = useState(loadGitHub);
   const [status, setStatus] = useState("");
   const areaRef = useRef<HTMLTextAreaElement>(null);
@@ -46,14 +58,14 @@ export function PublishStep({ form }: { form: Form }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(source);
-      setStatus("Copied. Now open your file and paste.");
+      setStatus("Copied. Now tap “Open my file”.");
     } catch {
       // Older browsers: select the text so the person can copy it by hand.
       const box = areaRef.current?.closest("details");
       if (box) box.open = true;
       areaRef.current?.focus();
       areaRef.current?.select();
-      setStatus(document.execCommand?.("copy") ? "Copied. Now open your file and paste." : "Couldn't copy by itself. The text is selected: use your phone's Copy option.");
+      setStatus(document.execCommand?.("copy") ? "Copied. Now tap “Open my file”." : "Couldn't copy by itself. The text is selected: use your phone's Copy option.");
     }
   };
 
@@ -72,18 +84,26 @@ export function PublishStep({ form }: { form: Form }) {
             Some made-up content is left
           </h3>
           <p>Still sample text: {samples.map((s) => NAMES[s] ?? s).join(", ")}.</p>
-          <button type="button" className={cn(smallButton, "justify-self-start text-foreground")} onClick={() => edit((d) => void (d.content = removeSamples(d.content)))}>
-            <Eraser className="size-4" aria-hidden="true" /> Remove all sample content
-          </button>
-          <p className="text-sm">This keeps what you typed. Sections left empty don&apos;t show on your site.</p>
+          {canRemove ? (
+            <>
+              <button type="button" className={cn(smallButton, "justify-self-start text-foreground")} onClick={() => edit((d) => void (d.content = removeSamples(d.content)))}>
+                <Eraser className="size-4" aria-hidden="true" /> Remove all sample content
+              </button>
+              <p className="text-sm">This keeps what you typed. Sections left empty don&apos;t show on your site.</p>
+            </>
+          ) : (
+            <p>
+              Go to the <strong>You</strong> step at the top and type your own.
+            </p>
+          )}
         </section>
       )}
 
       <ol className="grid gap-10">
-        <Step n={1} title="Make a free GitHub account">
-          <p>GitHub stores your site and puts it online for free. Skip this if you have an account.</p>
+        <Step id="account" title="Get a free GitHub account" {...ticks}>
+          <p>GitHub is the website that keeps your site online. If you have an account, just type your username.</p>
           <Out href="https://github.com/signup">Sign up at github.com</Out>
-          <TextField label="Your GitHub username" placeholder="janedoe" value={target.user} onChange={(user) => changeTarget({ user })} hint="The links below need it. It stays in this browser." />
+          <TextField label="Your GitHub username" placeholder="janedoe" value={target.user} onChange={(user) => changeTarget({ user })} hint="The buttons below need it." />
           {target.user.trim() && !links && (
             <p role="alert" className="text-sm text-destructive">
               “{cleanUser(target.user) || target.user}” can&apos;t be a GitHub username. They only have letters, numbers and single dashes.
@@ -91,31 +111,42 @@ export function PublishStep({ form }: { form: Form }) {
           )}
         </Step>
 
-        <Step n={2} title="Make your own copy of the template">
-          <p>
-            Everything is filled in for you. Check that it says <strong>Public</strong>, then tap <strong>Create repository</strong>.
-          </p>
-          <Out href={links?.copy}>Create my copy</Out>
+        <Step id="copy" title="Make your copy" {...ticks}>
+          <Todo>
+            <li>Tap the button. GitHub opens with everything filled in.</li>
+            <li>
+              Check that <strong>Public</strong> is chosen. A private copy can&apos;t go online for free.
+            </li>
+            <li>
+              Tap the green <strong>Create repository</strong> button at the bottom.
+            </li>
+          </Todo>
+          <Out href={links?.copy}>Make my copy</Out>
           <details className="text-sm">
             <summary className="w-fit cursor-pointer py-1 text-muted-foreground underline underline-offset-4">Already have a copy, or want another name?</summary>
             <div className="pt-2">
-              <TextField label="Repository name" placeholder={links?.repo ?? "username.github.io"} value={target.repo} onChange={(repo) => changeTarget({ repo })} hint="Leave empty for the shortest web address." />
+              <TextField label="Name of your copy" placeholder={links?.repo ?? "username.github.io"} value={target.repo} onChange={(repo) => changeTarget({ repo })} hint="Leave empty for the shortest web address." />
             </div>
           </details>
         </Step>
 
-        <Step n={3} title="Turn on the website">
-          <p>
-            Under <strong>Build and deployment</strong>, set <strong>Source</strong> to <strong>GitHub Actions</strong>. It saves by itself.
-          </p>
-          <Out href={links?.pages}>Open the Pages settings</Out>
+        <Step id="pages" title="Switch the website on" {...ticks}>
+          <Todo>
+            <li>
+              Under <strong>Source</strong>, tap <strong>Deploy from a branch</strong>.
+            </li>
+            <li>
+              Choose <strong>GitHub Actions</strong> instead. That&apos;s all; there is no save button.
+            </li>
+          </Todo>
+          <Out href={links?.pages}>Open the website settings</Out>
         </Step>
 
-        {(files.length > 0 || (cv?.startsWith("/") && cv !== "/cv-example.pdf")) && (
-          <Step n={4} title={files.length > 0 ? "Upload your pictures" : "Upload your CV"}>
+        {(files.length > 0 || hasCv) && (
+          <Step id="upload" title={files.length > 0 ? "Send your pictures" : "Send your CV"} {...ticks}>
             {files.length > 0 && (
               <>
-                <p>Save each picture to your device. Keep the file names as they are.</p>
+                <p>First save each picture to your phone or computer:</p>
                 <ul className="grid gap-2">
                   {files.map(([path, data]) => (
                     <li key={path} className="flex items-center gap-3">
@@ -129,21 +160,43 @@ export function PublishStep({ form }: { form: Form }) {
                 </ul>
               </>
             )}
-            <p>
-              Open the upload page, tap <strong>choose your files</strong>, pick {files.length > 0 ? "the saved pictures" : "your CV"}
-              {files.length > 0 && cv?.startsWith("/") && cv !== "/cv-example.pdf" && <> and your CV</>}, then tap <strong>Commit changes</strong>.
-              {cv?.startsWith("/") && cv !== "/cv-example.pdf" && (
-                <>
-                  {" "}The CV has to be named <code>{cv.slice(1)}</code>.
-                </>
-              )}
-            </p>
+            <Todo>
+              <li>
+                Open the upload page and tap <strong>choose your files</strong>.
+              </li>
+              <li>
+                Pick {files.length > 0 && "the pictures you just saved"}
+                {files.length > 0 && hasCv && ", and "}
+                {hasCv && (
+                  <>
+                    your CV. Its name has to be <code>{cv!.slice(1)}</code>
+                  </>
+                )}
+                . Don&apos;t rename them.
+              </li>
+              <li>
+                Wait until they show in the list, then tap <strong>Commit changes</strong>. &ldquo;Commit&rdquo; is GitHub&apos;s word for save.
+              </li>
+            </Todo>
             <Out href={links?.upload}>Open the upload page</Out>
           </Step>
         )}
 
-        <Step n={files.length > 0 || (cv?.startsWith("/") && cv !== "/cv-example.pdf") ? 5 : 4} title="Paste in your details">
-          <p>Copy your details, open your file, select everything in it, and paste over it. Then tap the green Commit changes button.</p>
+        <Step id="paste" title="Put your details in" {...ticks}>
+          <Todo>
+            <li>
+              Tap <strong>Copy my details</strong>, then <strong>Open my file</strong>.
+            </li>
+            <li>
+              Select all the text there. On a phone, hold your finger on the text and tap <strong>Select all</strong>. On a computer, click the text and press Ctrl+A (Cmd+A on a Mac).
+            </li>
+            <li>
+              Tap <strong>Paste</strong>. Your text replaces the old text.
+            </li>
+            <li>
+              Tap <strong>Commit changes</strong> at the top, then <strong>Commit changes</strong> again in the box that opens.
+            </li>
+          </Todo>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={copy} className={primary}>
               {status.startsWith("Copied") ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />} Copy my details
@@ -167,48 +220,69 @@ export function PublishStep({ form }: { form: Form }) {
           </details>
         </Step>
 
-        <Step n={files.length > 0 || (cv?.startsWith("/") && cv !== "/cv-example.pdf") ? 6 : 5} title="Open your site">
-          <p>Give it about three minutes the first time. This is your address to share:</p>
+        <Step id="open" title="See your site" {...ticks}>
+          <p>Wait about three minutes. Then open your address, and share it with anyone:</p>
           <Out href={links?.site}>{links ? links.site.replace(/^https:\/\//, "").replace(/\/$/, "") : "Your site"}</Out>
-          {links && (
-            <p className="text-sm text-muted-foreground">
-              Not there yet? The{" "}
-              <a href={links.progress} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-                progress page
-              </a>{" "}
-              shows a yellow dot while it works and a green tick when it&apos;s done.
-            </p>
-          )}
         </Step>
       </ol>
 
-      <section className="grid gap-2 border-t pt-6 text-sm text-muted-foreground">
-        <h3 className="text-base font-semibold text-foreground">Good to know</h3>
-        <p>If a link opens the GitHub app instead of your browser, hold the link down and choose to open it in a new tab. The app can&apos;t do these steps.</p>
-        <p>To change something later, come back here on the same device, edit, and repeat the paste step. On another device, start with “Continue from a file you already have” in step 1.</p>
+      <section className="grid gap-4 border-t pt-6">
+        <h3 className="text-xl font-semibold tracking-tight">If you get stuck</h3>
+        <Help q="A button opens the GitHub app">Hold your finger on the button and choose to open it in a new tab. The app can&apos;t do these steps.</Help>
+        <Help q="GitHub says 404, or “page not found”">Check that you&apos;re signed in to GitHub, that your username above is right, and that you did step 2.</Help>
+        <Help q="My site doesn't open">
+          Wait five minutes and check that <strong>Source</strong> says <strong>GitHub Actions</strong> (step 3). Then{" "}
+          {links ? (
+            <a href={links.progress} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-4">
+              look at the progress page
+            </a>
+          ) : (
+            "look at the Actions page of your copy"
+          )}
+          . A yellow dot means it&apos;s still working, and a green tick means it&apos;s ready. If you switched the website on last, do step {files.length > 0 || hasCv ? 5 : 4} again.
+        </Help>
+        <Help q="There's a red cross on the progress page">Part of the text went missing. Do step {files.length > 0 || hasCv ? 5 : 4} again, and make sure all the old text is selected before you paste.</Help>
+        <Help q="I want to change something later">Come back to this page on the same device, make your change, and do step {files.length > 0 || hasCv ? 5 : 4} again. New pictures need sending first.</Help>
       </section>
     </div>
   );
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+interface Ticks {
+  done: string[];
+  toggle: (id: string) => void;
+}
+
+/** The numbers come from CSS, so a skipped step never leaves a gap. */
+function Step({ id, title, children, done, toggle }: { id: string; title: string; children: ReactNode } & Ticks) {
+  const ticked = done.includes(id);
   return (
-    <li className="grid gap-x-4 gap-y-3 sm:grid-cols-[2.25rem_minmax(0,1fr)]">
-      <h3 className="flex items-baseline gap-3 text-xl font-semibold tracking-tight sm:contents">
-        <span className="text-primary">{n}.</span>
-        <span>{title}</span>
-      </h3>
-      <div className="grid min-w-0 gap-3 leading-relaxed sm:col-start-2">{children}</div>
+    <li className="step grid gap-3">
+      <h3 className={cn("step-title flex items-baseline gap-3 text-xl font-semibold tracking-tight sm:text-2xl", ticked && "text-muted-foreground")}>{title}</h3>
+      <div className="grid min-w-0 gap-3 leading-relaxed">{children}</div>
+      <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 font-medium">
+        <input type="checkbox" checked={ticked} onChange={() => toggle(id)} aria-label={`Done: ${title}`} className="size-5 accent-[var(--primary)]" />
+        Done
+      </label>
     </li>
   );
 }
+
+const Todo = ({ children }: { children: ReactNode }) => <ul className="grid list-disc gap-2 pl-5 marker:text-primary">{children}</ul>;
+
+const Help = ({ q, children }: { q: string; children: ReactNode }) => (
+  <details className="border-b pb-3">
+    <summary className="min-h-10 cursor-pointer py-2 font-medium">{q}</summary>
+    <p className="max-w-prose pb-2 leading-relaxed text-muted-foreground">{children}</p>
+  </details>
+);
 
 /** A button that opens GitHub in a new tab. Until the username is filled in, it says so. */
 function Out({ href, children }: { href?: string; children: ReactNode }) {
   if (!href) {
     return (
       <span className={cn(smallButton, "min-h-11 w-fit border-dashed px-4 text-muted-foreground hover:bg-background hover:text-muted-foreground")}>
-        {children} (add your username in step 1)
+        {children} (type your username first)
       </span>
     );
   }

@@ -225,6 +225,15 @@ html {
   background: var(--field-foreground);
   color: var(--field);
 }
+/* Numbered steps in the publish guide. */
+.step {
+  counter-increment: step;
+}
+.step-title::before {
+  content: counter(step) ".";
+  color: var(--primary);
+}
+
 /* Two color blocks in a row touch; everything else keeps its space. */
 [data-band] + [data-band] {
   margin-top: 0;
