@@ -6,8 +6,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = pageMetadata({
   path: "/builder",
-  title: "Config builder",
-  description: "Fill in a form and get a ready-to-paste portfolio.config.ts. Works on a phone.",
+  title: "Make your portfolio",
+  description: "Pick a template, fill in your details and put your portfolio online for free. Works on a phone.",
   // A tool page, not part of the portfolio itself.
   robots: { index: false, follow: false },
 });
@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata({
 /** /builder: a form that writes portfolio.config.ts. Runs fully in the browser. */
 export default function BuilderPage() {
   return (
-    <PageShell p={portfolio}>
+    <PageShell p={portfolio} demoBar={false}>
       <ConfigBuilder />
     </PageShell>
   );

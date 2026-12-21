@@ -72,10 +72,10 @@ export default definePortfolio({
   // 4. YOUR DETAILS (sample values below are fake; replace them)
   // ---------------------------------------------------------------------------
   profile: {
-    name: "Alex Example",
+    name: "Christian Example",
     role: "Full-Stack Developer",
     location: "Remote",
-    avatar: "/samples/alex.svg", // e.g. "/me.jpg"
+    avatar: "/samples/christian.svg", // e.g. "/me.jpg"
     availability: "Open to new projects", // remove this line to hide the badge
     cv: { url: "/cv-example.pdf", label: "Download CV" }, // your PDF in /public
   },

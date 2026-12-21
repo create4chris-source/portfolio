@@ -17,11 +17,15 @@ import {
   THEME_NAMES,
   type PortfolioConfig,
 } from "@/lib/config/types";
+import { githubLinks } from "@/lib/builder/github";
+import { findSampleSections, removeSamples } from "@/lib/config/samples";
 import { THEMES } from "@/lib/themes";
 import { PRESETS } from "@/presets";
 
 const allOn = Object.fromEntries(SECTION_IDS.map((id) => [id, true])) as PortfolioConfig["sections"];
-const base: PortfolioConfig = { ...userConfig, sections: allOn };
+// Always the template's own sample content, so these tests still pass after
+// someone fills in portfolio.config.ts.
+const base: PortfolioConfig = { ...structuredClone(PRESETS.developer), preset: "developer", site: { ...userConfig.site, url: "", showPresetSwitcher: false }, sections: allOn };
 const render = (c: PortfolioConfig, opts = {}) =>
   renderToStaticMarkup(<Portfolio p={resolvePortfolio(c, opts)} />);
 const hasSection = (html: string, id: string) => html.includes(`id="${id}"`);
@@ -94,7 +98,7 @@ describe("config merging", () => {
     const p = resolvePortfolio({ ...base, site: { ...base.site, showPresetSwitcher: false } });
     if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return;
     assert.ok(p.sampleSections.includes("projects"));
-    assert.ok(p.sampleSections.includes("profile"), "the untouched config still says Alex Example");
+    assert.ok(p.sampleSections.includes("profile"), "the sample name is still there");
   });
 
   it("finds one leftover sample quote, and clears a section once it is yours", () => {
@@ -117,6 +121,32 @@ describe("config merging", () => {
   it("site url falls back and loses trailing slash", () => {
     const p = resolvePortfolio({ ...base, site: { ...base.site, url: "https://example.com/" } });
     if (!process.env.NEXT_PUBLIC_SITE_URL) assert.equal(p.site.url, "https://example.com");
+  });
+});
+
+describe("removing samples", () => {
+  it("takes out every sample but keeps what the person added", () => {
+    const content = structuredClone(PRESETS.designer);
+    content.profile = { ...content.profile, name: "Test Person" };
+    content.hero.intro = "My own words.";
+    const mine = { title: "Mine", description: "My project" };
+    content.projects.items.push(mine);
+    const cleaned = removeSamples(content);
+    assert.deepEqual(cleaned.projects.items, [mine]);
+    assert.deepEqual(cleaned.testimonials.items, []);
+    assert.deepEqual(cleaned.socials, []);
+    assert.equal(cleaned.profile.avatar, undefined);
+    assert.deepEqual(findSampleSections(cleaned), []);
+  });
+});
+
+describe("GitHub links", () => {
+  it("handles names, @names and pasted addresses, and refuses anything else", () => {
+    for (const user of ["janedoe", " @janedoe ", "https://github.com/janedoe/some-repo", "github.com/janedoe"]) {
+      assert.equal(githubLinks({ user, repo: "" })?.site, "https://janedoe.github.io/", user);
+    }
+    for (const user of ["", "a b", "-x", "x-", "jane--doe", "../evil", "x".repeat(40)]) assert.equal(githubLinks({ user, repo: "" }), null, user);
+    assert.equal(githubLinks({ user: "janedoe", repo: "a/b" }), null);
   });
 });
 

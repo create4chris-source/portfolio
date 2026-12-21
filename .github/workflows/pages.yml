@@ -1,11 +1,9 @@
 # Publishes the site to GitHub Pages as plain HTML files.
 #
-# Turned off by default so it can't fail in your copy of the template. To use it:
-#   1. Repo Settings -> Pages -> Source: "GitHub Actions".
-#   2. Repo Settings -> Secrets and variables -> Actions -> Variables tab ->
-#      New repository variable: GITHUB_PAGES = true
-#   3. Push a commit (or run this workflow from the Actions tab).
-# Your site will be at https://<your-username>.github.io/<repo-name>/
+# To turn it on in your copy: Settings -> Pages -> Source: "GitHub Actions".
+# Every commit after that updates your site. Until then this workflow does nothing.
+# Your site will be at https://<your-username>.github.io/<repo-name>/, or at
+# https://<your-username>.github.io/ if you name the repo <your-username>.github.io
 name: GitHub Pages
 
 on:
@@ -23,9 +21,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      on: ${{ steps.pages.outputs.on }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent 2>/dev/null; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::GitHub Pages is off. To turn it on: Settings, Pages, Source: GitHub Actions."
+          fi
+
   build:
-    # The template's own repo always publishes its demo here.
-    if: vars.GITHUB_PAGES == 'true' || github.repository == 'create4chris-source/portfolio'
+    needs: check
+    if: needs.check.outputs.on == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

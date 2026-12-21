@@ -17,7 +17,7 @@ export function Footer({ p }: { p: ResolvedPortfolio }) {
         <p className="flex flex-wrap gap-x-6 gap-y-2">
           {p.site.demoMode && (
             <a href={withBase("/builder")} className={link}>
-              Make your own with the form builder
+              Make your own portfolio
             </a>
           )}
           <a href="https://github.com/create4chris-source/portfolio" target="_blank" rel="noopener noreferrer" className={link}>

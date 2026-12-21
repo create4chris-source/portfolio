@@ -31,7 +31,8 @@ async function securityHeaders() {
         },
         {
           key: "X-Frame-Options",
-          value: "DENY",
+          // Only this site may frame itself (the form builder shows a live preview).
+          value: "SAMEORIGIN",
         },
         {
           key: "Referrer-Policy",

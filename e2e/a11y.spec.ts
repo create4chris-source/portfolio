@@ -40,3 +40,15 @@ for (const theme of ["mono", "ocean", "forest", "sunset", "orchid"]) {
     });
   }
 }
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`${scheme}: every step of the form is accessible`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await page.goto("builder/");
+    for (const name of ["Template", "You", "Work", "More", "Publish"]) {
+      await page.getByRole("navigation", { name: "Steps" }).getByRole("button", { name }).click();
+      const results = await new AxeBuilder({ page }).exclude("iframe").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations.map((v) => `${name}: ${v.id} ${v.nodes[0]!.target.join(" ")} ${v.nodes[0]!.failureSummary}`)).toEqual([]);
+    }
+  });
+}

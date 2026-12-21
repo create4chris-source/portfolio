@@ -6,10 +6,10 @@ import type { PortfolioContent } from "@/lib/config/types";
  */
 export const developer: PortfolioContent = {
   profile: {
-    name: "Alex Example",
+    name: "Christian Example",
     role: "Full-Stack Developer",
     location: "Remote",
-    avatar: "/samples/alex.svg",
+    avatar: "/samples/christian.svg",
     availability: "Open to new projects",
     cv: { url: "/cv-example.pdf", label: "Download CV" },
   },
@@ -137,7 +137,7 @@ export const developer: PortfolioContent = {
   },
   testimonials: {
     items: [
-      { quote: "Alex shipped our dashboard ahead of schedule and documented everything. (Sample quote.)", name: "Pat Placeholder", role: "CTO, Acme Corp" },
+      { quote: "Christian shipped our dashboard ahead of schedule and documented everything. (Sample quote.)", name: "Pat Placeholder", role: "CTO, Acme Corp" },
       { quote: "Clear communication and clean code. We'd hire again. (Sample quote.)", name: "Casey Demo", role: "Founder, Globex" },
     ],
   },

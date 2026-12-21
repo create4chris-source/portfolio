@@ -4,7 +4,6 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { ModeToggle } from "@/components/mode-toggle";
 import { isSectionVisible, type ResolvedPortfolio, type SectionId } from "@/lib/config";
 import { cn, linkProps, withBase } from "@/lib/utils";
-import { PRESET_META } from "@/presets";
 
 const NAV_SECTIONS: [SectionId, string][] = [
   ["projects", "Work"],
@@ -20,13 +19,6 @@ const iconButton =
 /** Top bar: your name, links to the sections you switched on, and the theme buttons. */
 export function Navbar({ p, homeHref = "/" }: { p: ResolvedPortfolio; homeHref?: string }) {
   const socials = p.socials.filter((s) => s.showInNav).slice(0, 4);
-  const presets = p.site.showPresetSwitcher
-    ? (Object.keys(PRESET_META) as (keyof typeof PRESET_META)[]).map((name) => ({
-        name,
-        label: PRESET_META[name].label,
-        href: `/presets/${PRESET_META[name].slug}`,
-      }))
-    : undefined;
   const home = withBase(homeHref);
   const links = NAV_SECTIONS.filter(([id]) => isSectionVisible(p, id)).map(([id, label]) => ({ label, href: `${home}#${id}` }));
   if (p.site.blog) links.splice(-1, 0, { label: "Blog", href: withBase("/blog") });
@@ -63,9 +55,7 @@ export function Navbar({ p, homeHref = "/" }: { p: ResolvedPortfolio; homeHref?:
           </ul>
         )}
         <div className="-mr-2 flex items-center">
-          {(p.site.showThemePicker || presets) && (
-            <CustomizeMenu className={iconButton} defaultTheme={p.site.theme} showThemes={p.site.showThemePicker} presets={presets} currentPreset={p.preset} />
-          )}
+          {p.site.showThemePicker && <CustomizeMenu className={iconButton} defaultTheme={p.site.theme} />}
           {p.site.showModeToggle && <ModeToggle className={iconButton} />}
           <MobileMenu
             className={cn(iconButton, "lg:hidden")}

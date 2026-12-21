@@ -59,11 +59,11 @@ export function literal(value: unknown, indent = "", prefixLength = 0): string {
 }
 
 const HEADER = `/**
- * portfolio.config.ts, made with the config builder (/builder on your site).
+ * portfolio.config.ts, made with the form at /builder.
  *
- * Keep this file in the root of your repo. Every section you see on the page
- * comes from here. You can come back to the builder and paste this file into
- * "Import" to keep editing it in a form.
+ * Everything on your page comes from this file. To change something, use the
+ * form again and paste the new version over this one. On another device, load
+ * this file in step 1 of the form first.
  *
  * Photos, videos and your CV go in the /public folder.
  * "/me.jpg" means the file public/me.jpg.

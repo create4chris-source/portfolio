@@ -18,7 +18,17 @@ export function MobileMenu({ links, className }: { links: MenuLink[]; className?
   if (!links.length) return null;
   return (
     <>
-      <button type="button" popoverTarget={id} aria-label="Menu" className={className}>
+      <button
+        type="button"
+        popoverTarget={id}
+        aria-label="Menu"
+        className={className}
+        onClick={(e) => {
+          // The demo bar can push the header down, so open right below it.
+          const bottom = e.currentTarget.closest("header")?.getBoundingClientRect().bottom ?? 64;
+          ref.current?.style.setProperty("top", `${bottom}px`);
+        }}
+      >
         <Menu className="size-5" aria-hidden="true" />
       </button>
       <nav

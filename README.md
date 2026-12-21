@@ -11,7 +11,9 @@ Pick a preset, pick a color, add your details, deploy. No coding needed.
 
 If the Vercel link doesn't open on your network, try the copy on GitHub Pages: **[create4chris-source.github.io/portfolio](https://create4chris-source.github.io/portfolio/)**
 
-Don't want to edit code? Fill in the **[config builder](https://create4chris-source.github.io/portfolio/builder/)** form and paste the file it gives you.
+## [Make your portfolio →](https://create4chris-source.github.io/portfolio/builder/)
+
+Pick a template, fill in a form, and follow the links it gives you. No code, no cost, and it works on a phone.
 
 <img src="docs/screenshots/desktop-developer-light.png" alt="Developer preset on desktop, light mode, Ocean theme" width="100%">
 
@@ -36,41 +38,50 @@ Don't want to edit code? Fill in the **[config builder](https://create4chris-sou
 - **Mobile first.** Tested at 360px, 390px, 768px and desktop widths.
 - **Optional extras:** a Markdown blog, a contact form (Formspree or similar, no keys needed) and Google Analytics. All off unless you turn them on.
 
-## Make it yours in 5 minutes
+## Make your own, from scratch
 
-### On a computer
+You need about ten minutes, an email address, and these two websites:
 
-1. Click **Use this template** at the top of this page, then **Create a new repository**. (Or click the **Deploy with Vercel** button above, which copies the repo and deploys it in one go.)
-2. Open `portfolio.config.ts` and change the details: name, role, photo, links.
-3. Put your photo and CV in the `public` folder, for example `public/me.jpg` and `public/cv.pdf`, then point the config at them: `avatar: "/me.jpg"`, `cv: { url: "/cv.pdf" }`.
-4. Commit. If you deployed with Vercel, the site updates by itself in about a minute.
+- **The form:** [create4chris-source.github.io/portfolio/builder](https://create4chris-source.github.io/portfolio/builder/)
+- **GitHub:** [github.com](https://github.com/signup), which stores your site and puts it online for free
 
-### On a phone
+### 1. Fill in the form
 
-You can do the whole thing from the GitHub website in your phone's browser.
+1. Open [the form](https://create4chris-source.github.io/portfolio/builder/) and pick a template and a color.
+2. Tap **Next** and replace the made-up details with yours: name, photo, a few words about you, your projects. **Preview** shows how it looks.
+3. On the last step, tap **Remove all sample content** if it's there.
 
-First, get your own copy: tap **Deploy with Vercel** above and sign in with GitHub. Vercel copies this repo into your account and gives you a live link.
+What you type is saved in that browser, so you can stop and come back.
 
-**Easiest way: use the form.** The [config builder](https://create4chris-source.github.io/portfolio/builder/) (also at `/builder` on your own site) writes `portfolio.config.ts` for you, so you never have to worry about a missing quote or comma.
+### 2. Put it online
 
-1. Open the [config builder](https://create4chris-source.github.io/portfolio/builder/). It starts with sample content so you can see what goes where.
-2. Fill in your details. Use **Add** and **Remove** to change the list of jobs, schools, projects and so on. Your progress is kept in that browser, so you can close the tab and come back.
-3. Tap **Copy** at the bottom of the page.
-4. In your repo on github.com, tap `portfolio.config.ts`, then the **pencil** icon.
-5. Select all the text in the file, paste, and tap **Commit changes**.
+The last step of the form has a button for each of these. Type your GitHub username there first, so the buttons open the right pages.
 
-Photos and your CV still go in the `public` folder (**Add file → Upload files**). In the form, type the file name with a slash in front, for example `/photo.jpg` or `/cv.pdf`.
+1. **Make a free GitHub account**, if you don't have one.
+2. **Create my copy.** Check that it says **Public**, then tap **Create repository**.
+3. **Open the Pages settings.** Set **Source** to **GitHub Actions**.
+4. **Upload your pictures.** Save them from the form, then pick them on the upload page and tap **Commit changes**. This step only appears if you added a picture or a CV.
+5. **Paste in your details.** Tap **Copy my details**, then **Open my file**. Select everything in the file, paste, and tap **Commit changes**.
+6. **Open your site.** After about three minutes it's at `https://<your-username>.github.io`.
 
-Already changed your config by hand? Paste it into **Import** at the top of the builder and keep editing it there. The builder only reads the text; it never runs it.
+### Change something later
 
-**Or edit the file directly:**
+Open the form again on the same device, edit, and repeat the paste step. On another device, copy your `portfolio.config.ts` from GitHub first and load it in step 1 of the form under **Continue from a file you already have**.
 
-1. Open your new repo on github.com and tap `portfolio.config.ts`.
-2. Tap the **pencil** icon (Edit). Change the text between the quotes, for example `name: "Alex Example"` becomes `name: "Your Name"`.
-3. Tap **Commit changes**. Vercel rebuilds your site in about a minute.
-4. To add a photo or CV: go to the `public` folder, tap **Add file → Upload files**, pick the file, commit. Then edit the config to use it, for example `avatar: "/my-photo.jpg"`.
+### If something goes wrong
 
-Tip: if the site stops updating after an edit, a quote or comma is probably missing. Open the latest deployment in the Vercel app to see the exact line, or paste your file into the builder's **Import** box, which points to the line it can't read.
+| What you see | What to do |
+| --- | --- |
+| A link opens the GitHub app | Hold the link down and open it in a new browser tab. The app can't do these steps. |
+| "404" at your address | Wait three minutes. Then check that **Settings → Pages → Source** says **GitHub Actions**, and look for a green tick under **Actions**. If the last run did nothing, open **GitHub Pages** there and tap **Run workflow**. |
+| A red cross under **Actions** | Part of the file is missing. Copy your details from the form and paste them over the whole file again. |
+| Your photo doesn't show | It has to be in the `public` folder, with exactly the name the form gave it. |
+
+### Prefer Vercel, or editing by hand?
+
+The **Deploy with Vercel** button at the top copies the template and puts it online in one go. You can use the form with it too: type your repository's name under step 2 of the last page, and skip the Pages step.
+
+Everything on your page comes from [`portfolio.config.ts`](./portfolio.config.ts), and every setting has a comment. Edit it directly if you like. Pictures and your CV go in the `public` folder: `avatar: "/me.jpg"` means `public/me.jpg`.
 
 ### Pick a preset and theme
 
@@ -82,7 +93,7 @@ site: {
 }
 ```
 
-Any section you have not written yourself shows the preset's sample content. While sample text is left anywhere on the page, even one fake quote, a "Sample content" note at the bottom says which sections still have it. The config builder shows the same list.
+Any section you have not written yourself shows the preset's sample content. While sample text is left anywhere on the page, even one fake quote, a "Sample content" note at the bottom says which sections still have it. The form can remove all of it with one tap.
 
 To replace a section such as `projects`, copy it from `src/presets/developer.ts` (or `designer.ts`, `video-creator.ts`) into `portfolio.config.ts` and edit it.
 
@@ -148,8 +159,9 @@ Code blocks get colors when the site is built, so readers don't download a highl
 GitHub Pages is free and needs no other account. Some mobile networks block `vercel.app` addresses, so it also works as a backup. Your site ends up at `https://<your-username>.github.io/<repo-name>/`.
 
 1. In your repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
-2. Open **Settings → Secrets and variables → Actions**, go to the **Variables** tab, and add a variable named `GITHUB_PAGES` with the value `true`.
-3. Edit any file and commit, or open the **Actions** tab, pick **GitHub Pages** and press **Run workflow**.
+2. Edit any file and commit, or open the **Actions** tab, pick **GitHub Pages** and press **Run workflow**.
+
+Name the repo `<your-username>.github.io` and your site gets the short address `https://<your-username>.github.io/`.
 
 The first build takes about two minutes. After that, every change to `main` updates the site. The workflow lives in [`.github/workflows/pages.yml`](./.github/workflows/pages.yml).
 
@@ -217,7 +229,7 @@ src/components/         ← page sections (no need to touch)
 src/app/globals.css     ← color themes
 src/app/builder/        ← the /builder form page
 src/lib/builder/        ← turns the form into portfolio.config.ts (and reads it back)
-e2e/                    ← browser tests (builder, accessibility, links)
+e2e/                    ← browser tests (the form, accessibility, links)
 ```
 
 ## Credits and license

@@ -1,3 +1,4 @@
+import { DemoBar } from "@/components/demo-bar";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import type { ResolvedPortfolio } from "@/lib/config";
@@ -5,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
 /** Page frame: skip link, top bar, content and footer. `narrow` is for pages you read. */
-export function PageShell({ p, children, homeHref, narrow }: { p: ResolvedPortfolio; children: ReactNode; homeHref?: string; narrow?: boolean }) {
+export function PageShell({ p, children, homeHref, narrow, demoBar = p.site.showPresetSwitcher }: { p: ResolvedPortfolio; children: ReactNode; homeHref?: string; narrow?: boolean; demoBar?: boolean }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -14,6 +15,7 @@ export function PageShell({ p, children, homeHref, narrow }: { p: ResolvedPortfo
       >
         Skip to content
       </a>
+      {demoBar && <DemoBar current={p.preset} />}
       <Navbar p={p} homeHref={homeHref} />
       <main id="main" className={cn("flex-1", narrow && "mx-auto w-full max-w-3xl px-5 pb-24 pt-12 sm:px-8 sm:pt-20")}>
         {children}

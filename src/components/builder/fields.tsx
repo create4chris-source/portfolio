@@ -170,11 +170,14 @@ export function CheckField({ label, checked, onChange, hint }: { label: string; 
 }
 
 /** A collapsible form section. */
-export function Group({ title, description, children, defaultOpen = false, id }: { title: string; description?: string; children: ReactNode; defaultOpen?: boolean; id?: string }) {
+export function Group({ title, description, children, defaultOpen = false, id, note }: { title: string; note?: string; description?: string; children: ReactNode; defaultOpen?: boolean; id?: string }) {
   return (
     <details id={id} open={defaultOpen} className="group rounded-xl border bg-card text-card-foreground">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-base font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        <span>{title}</span>
+        <span>
+          {title}
+          {note && <span className="ml-2 text-sm font-normal text-muted-foreground">{note}</span>}
+        </span>
         <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
       </summary>
       <div className="grid gap-4 border-t px-4 pb-5 pt-4">

@@ -9,7 +9,10 @@ permissions:
   contents: read
 
 jobs:
+  # These jobs test the template itself. Copies of it skip them, so filling in
+  # your own details never causes a "failed" email.
   check:
+    if: github.repository == 'create4chris-source/portfolio'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +29,7 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.target }})
+    if: github.repository == 'create4chris-source/portfolio'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
