@@ -1,0 +1,40 @@
+---
+title: "Choose a color theme"
+sample: true
+publishedAt: "2026-12-10"
+summary: "Five themes, and how to change their colors."
+---
+
+The theme sets the big block of color behind the header, the top of the page and the contact section. Change one word to switch it:
+
+```ts title="portfolio.config.ts"
+site: {
+  theme: "forest",
+  colorMode: "system",
+}
+```
+
+| Theme | Color |
+| --- | --- |
+| `mono` | Light gray, or dark gray in dark mode |
+| `ocean` | Blue |
+| `forest` | Dark green |
+| `sunset` | Orange |
+| `orchid` | Pink |
+
+`colorMode` can be `light`, `dark` or `system`. With `system`, the site follows each visitor's phone or computer.
+
+## Change the colors
+
+Pick the theme closest to what you want. Open `src/app/globals.css`, find the theme's name, and edit two lines:
+
+```css title="src/app/globals.css"
+[data-theme="ocean"] {
+  --field: #5b2a86;            /* the big color block */
+  --field-foreground: #ffffff; /* the text on it */
+}
+```
+
+Leave the other lines in that block as they are. Dark mode has its own block just below, starting with `.dark`. The browser tab icon and link previews take their colors from `src/lib/themes.ts`, so change them there as well.
+
+Then look at the page on your phone, outdoors if you can. If the text is hard to read there, make the two colors further apart.

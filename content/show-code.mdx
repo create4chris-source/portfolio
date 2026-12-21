@@ -1,0 +1,42 @@
+---
+title: "Show code in a post"
+sample: true
+publishedAt: "2026-12-01"
+summary: "Colors, file names and a copy button for code."
+---
+
+Wrap code in three backticks and name the language on the first line:
+
+````md
+```js
+const total = prices.reduce((sum, p) => sum + p, 0);
+```
+````
+
+It comes out like this:
+
+```js
+const total = prices.reduce((sum, p) => sum + p, 0);
+```
+
+## Add a file name
+
+Write `title` after the language:
+
+````md
+```css title="buttons.css"
+.button { border-radius: 8px; }
+```
+````
+
+```css title="buttons.css"
+.button { border-radius: 8px; }
+```
+
+Every block has a copy button in the corner. It copies the code and leaves out the file name.
+
+## Code inside a sentence
+
+Use single backticks for a short piece, such as `npm install`.
+
+If a language isn't recognized, the code still shows, just without colors.

@@ -28,7 +28,8 @@ export function CodeBlock({ children, className, ...props }: ComponentProps<"pre
   return (
     <div className="not-prose group relative my-6 overflow-hidden rounded-xl border border-border text-sm">
       {title && <div className="border-b border-border bg-muted/50 px-4 py-2.5 font-mono text-xs font-medium text-foreground">{title}</div>}
-      <pre ref={preRef} {...props} className={cn("m-0 overflow-x-auto p-4 leading-relaxed", className)}>
+      {/* Focusable so long lines can be scrolled with the arrow keys. */}
+      <pre ref={preRef} {...props} tabIndex={0} className={cn("focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring m-0 overflow-x-auto p-4 leading-relaxed", className)}>
         {children}
       </pre>
       <button

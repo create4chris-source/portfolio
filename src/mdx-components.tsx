@@ -11,6 +11,8 @@ export const mdxComponents = {
   // The page already has the post title as its <h1>, so headings inside posts start at <h2>.
   h1: (props: ComponentProps<"h1">) => <h2 {...props} />,
   pre: (props: ComponentProps<"pre">) => <CodeBlock {...props} />,
+  // Checklist items ("- [ ] text"): say the state out loud, since the box has no label of its own.
+  input: (props: ComponentProps<"input">) => <input {...props} aria-label={props.checked ? "Done" : "Not done"} />,
   hr: (props: ComponentProps<"hr">) => (
     <div className="my-10 flex w-full items-center" {...props}>
       <div

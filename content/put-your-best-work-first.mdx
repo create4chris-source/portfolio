@@ -1,0 +1,43 @@
+---
+title: "Put your best work first"
+sample: true
+publishedAt: "2026-12-07"
+summary: "Change the order of projects and sections, and hide the ones you do not need."
+---
+
+The first project gets the most room on the page. Projects appear in the order you list them, so moving one to the top is all it takes.
+
+## Pictures or a list
+
+If your work looks good in pictures, keep the `showcase` layout. If it needs explaining, `list` gives the words more space:
+
+```ts title="portfolio.config.ts"
+projects: {
+  layout: "list",
+  items: [
+    {
+      title: "Booking app",
+      description: "Customers pick a time and pay in under a minute.",
+      image: "/booking.jpg",
+      tags: ["React Native"],
+    },
+  ],
+},
+```
+
+## Change the order of sections
+
+```ts
+sectionOrder: ["hero", "about", "projects", "contact"],
+```
+
+Any section you leave out of that list still shows, after the ones you named. To hide one, turn it off:
+
+```ts
+sections: {
+  certifications: false,
+  // keep the other nine lines as they are
+}
+```
+
+An empty section hides by itself.

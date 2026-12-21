@@ -1,0 +1,46 @@
+---
+title: "Add photos and video"
+sample: true
+publishedAt: "2026-12-13"
+summary: "Where the files go, and what to write in the config."
+---
+
+Photos, videos and your CV all go in the `public` folder. On github.com, open the folder, choose **Add file**, then **Upload files**.
+
+To use a file, write its name with a slash in front. Leave out the word "public":
+
+```ts title="portfolio.config.ts"
+avatar: "/me.jpg",                // public/me.jpg
+cv: { url: "/cv.pdf" },           // public/cv.pdf
+image: "/projects/shop.jpg",      // public/projects/shop.jpg
+```
+
+Capital letters matter. `Me.JPG` and `me.jpg` are two different files.
+
+## Photos
+
+Use JPG, PNG or WebP. iPhones often save photos as HEIC, which most browsers can't show, so convert those first.
+
+Your portrait is cropped to a tall rectangle. Project pictures are cropped to widescreen, 16 by 9.
+
+## Video
+
+For anything longer than a few seconds, upload it to YouTube or Vimeo and paste the link:
+
+```ts
+video: { url: "https://vimeo.com/123456", title: "Brand film" }
+```
+
+The player only loads when someone presses play. Short clips can go in `public` as `.mp4` files. GitHub's website accepts files up to 25 MB.
+
+## Pictures in a post
+
+<MediaContainer src="/samples/desk.webp" alt="A drawing of a desk with an open sketchbook, a pencil and a cup of coffee" />
+
+That picture was added with this line:
+
+```mdx
+<MediaContainer src="/samples/desk.webp" alt="A drawing of a desk" />
+```
+
+The `alt` text is read aloud to people who can't see the picture, so say what's in it.

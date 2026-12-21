@@ -1,0 +1,42 @@
+---
+title: "How to write a post"
+sample: true
+publishedAt: "2026-12-18"
+summary: "Make a file, add three lines at the top, and write."
+---
+
+Every post on this blog is one file in the `content` folder. The file name becomes the address, so `content/my-first-post.mdx` shows up at `/blog/my-first-post`. Use lowercase letters and dashes.
+
+## Start the file
+
+On github.com, open the `content` folder and choose **Add file**, then **Create new file**. Name it, ending in `.mdx`, and begin with this:
+
+```md title="content/my-first-post.mdx"
+---
+title: "My first post"
+publishedAt: "2026-01-15"
+summary: "One sentence for the post list and link previews."
+---
+
+Your post starts here.
+```
+
+Keep the quotes, including the ones around the date. Commit the file and the post goes live when the site has rebuilt, which takes a minute or two.
+
+## Format the text
+
+| You type | You get |
+| --- | --- |
+| `**bold**` | **bold** |
+| `*italic*` | *italic* |
+| `[a link](https://example.com)` | [a link](https://example.com) |
+| `## Heading` | A heading like the one above |
+| `- item` | A bulleted list |
+
+## Two characters to watch
+
+A plain `<` or `{` in your text can stop the site from building, because both mean something special in these files. Put a backslash in front, as in `\<` and `\{`, or wrap the text in backticks.
+
+## Good to know
+
+A date in the future doesn't hold a post back. It appears as soon as you commit it.

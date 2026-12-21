@@ -45,7 +45,8 @@ async function highlight(pre: Element, code: Element) {
   const lang = languageOf(code);
   const result = (await codeToHast(source, {
     lang,
-    themes: { light: "github-light", dark: "github-dark" },
+    // The "-default" versions have enough contrast for small text.
+    themes: { light: "github-light-default", dark: "github-dark-default" },
     defaultColor: false,
   })) as unknown as Element;
   const shikiPre = result.children.find((c): c is Element => isElement(c, "pre"));

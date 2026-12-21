@@ -1,0 +1,33 @@
+---
+title: "Let people contact you"
+sample: true
+publishedAt: "2026-12-04"
+summary: "An email address is enough. Add a form if you want one."
+---
+
+Put your email in the config and it appears in large type at the bottom of the page, with a button that copies it:
+
+```ts title="portfolio.config.ts"
+contact: {
+  message: "Tell me what you need and when you need it.",
+  email: "you@example.com",
+}
+```
+
+Anyone can see that address, including people who send spam. Some use a separate address for their site.
+
+## Add a form
+
+The site can't receive messages by itself, so a form needs an outside service. [Formspree](https://formspree.io) is one.
+
+1. Make an account there and create a form.
+2. Copy the form's address. It looks like `https://formspree.io/f/abcdwxyz`.
+3. Add it to `contact`:
+
+```ts
+formEndpoint: "https://formspree.io/f/abcdwxyz",
+```
+
+The form shows up beside your email once the site rebuilds. Send yourself a message to check that it arrives.
+
+If you use a form, you can delete the `email` line and keep your address private. Remove the email entry from `socials` too.
