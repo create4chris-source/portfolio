@@ -13,7 +13,7 @@ function stable(value: unknown): string {
 const presets = Object.values(PRESETS);
 const LISTS = ["services", "experience", "education", "projects", "certifications", "testimonials"] as const;
 
-/** Every sample entry (job, project, quote, ...) from the three presets. */
+/** Every sample entry (job, project, quote, ...) from the presets. */
 const sampleItems = Object.fromEntries(
   LISTS.map((key) => [key, new Set(presets.flatMap((p) => (p[key].items as unknown[]).map(stable)))]),
 ) as Record<(typeof LISTS)[number], Set<string>>;

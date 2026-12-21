@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
  * local link, image and video actually exists (catches base-path mistakes
  * on GitHub Pages).
  */
-const PAGES = ["", "blog/", "blog/page/2/", "blog/write-a-post/", "blog/show-code/", "blog/make-this-site-yours/", "blog/add-photos-and-video/", "builder/", "presets/designer/", "presets/video-creator/"];
+const PAGES = ["", "blog/", "blog/page/2/", "blog/write-a-post/", "blog/show-code/", "blog/make-this-site-yours/", "blog/add-photos-and-video/", "builder/", "presets/designer/", "presets/video-creator/", "presets/studio/", "presets/kinetic/"];
 
 for (const path of PAGES) {
   test(`/${path} loads cleanly`, async ({ page, request, baseURL }) => {

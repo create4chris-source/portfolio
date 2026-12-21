@@ -30,7 +30,8 @@ Pick a template, fill in a form, and follow the links it gives you. No code, no 
 ## Features
 
 - **One config file.** Everything you see on the page comes from [`portfolio.config.ts`](./portfolio.config.ts). Every field has a comment.
-- **3 presets:** Developer, Designer and Video Creator, each filled with clearly fake sample content.
+- **5 templates:** Developer, Designer, Video Creator, and two animated ones, [Studio](https://create4chris-source.github.io/portfolio/presets/studio/) and [Kinetic](https://create4chris-source.github.io/portfolio/presets/kinetic/). Each is filled with clearly fake sample content.
+- **Motion that behaves.** The animated templates use no animation library. They stay still for people who ask their device for less motion, and everything can be read without the effects.
 - **10 sections:** Hero, Projects, About, Services, Experience, Education, Skills, Certifications, Testimonials, Contact. Switch any of them off with `false`. Empty sections hide on their own. You can also change their order.
 - **5 color themes** (Mono, Ocean, Forest, Sunset, Orchid), each with light and dark mode. The theme colors the header, the opening screen and the contact section, so changing it changes the whole site.
 - **Photos, videos and a CV.** Use images anywhere, embed YouTube, Vimeo or your own `.mp4`, and offer a CV download button.
@@ -86,7 +87,7 @@ Everything on your page comes from [`portfolio.config.ts`](./portfolio.config.ts
 ### Pick a preset and theme
 
 ```ts
-preset: "designer",   // "developer" | "designer" | "videoCreator"
+preset: "designer",   // "developer" | "designer" | "videoCreator" | "studio" | "kinetic"
 site: {
   theme: "orchid",    // "mono" | "ocean" | "forest" | "sunset" | "orchid"
   colorMode: "system" // "light" | "dark" | "system"
@@ -96,6 +97,15 @@ site: {
 Any section you have not written yourself shows the preset's sample content. While sample text is left anywhere on the page, even one fake quote, a "Sample content" note at the bottom says which sections still have it. The form can remove all of it with one tap.
 
 To replace a section such as `projects`, copy it from `src/presets/developer.ts` (or `designer.ts`, `video-creator.ts`) into `portfolio.config.ts` and edit it.
+
+### The animated templates
+
+| Template | What moves | Works best with |
+| --- | --- | --- |
+| `studio` | Your project pictures fill the first screen and melt into each other. Projects slide over one another as you scroll. | Three or more large, good pictures |
+| `kinetic` | Your name in giant letters that stretch near the pointer or as you scroll. Projects travel sideways. | One to three short names |
+
+If a browser is too old for the effects, visitors get the same page without them.
 
 ### Turn sections on or off
 
@@ -224,7 +234,7 @@ portfolio.config.ts     ← edit this
 public/samples/         ← sample pictures
 public/                 ← your photos, videos, CV
 content/                ← blog posts (optional)
-src/presets/            ← the three sample presets
+src/presets/            ← the five templates
 src/components/         ← page sections (no need to touch)
 src/app/globals.css     ← color themes
 src/app/builder/        ← the /builder form page

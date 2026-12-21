@@ -269,6 +269,199 @@ html {
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * ANIMATED TEMPLATES (Studio and Kinetic)
+ * Everything is readable without the motion. It only starts in browsers that
+ * can tie animations to scrolling, and never for people who ask for less.
+ * ------------------------------------------------------------------------- */
+
+/* Studio: projects under each other. */
+.stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
+/* Kinetic: a row of projects. Without motion you swipe through it. */
+.rail-wrap {
+  container-type: inline-size;
+}
+.rail {
+  --gap: 1.5rem;
+  --pad: max(1.25rem, calc((100cqw - 76rem) / 2 + 2rem));
+  --card: max(15rem, min(80cqw, calc((100svh - 21rem) * 0.8)));
+}
+@media (min-width: 40rem) {
+  .rail {
+    --card: max(20rem, min(80cqw, 62rem, calc((100svh - 21rem) * 1.7)));
+  }
+}
+.rail-view {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+.rail-view > .wrap {
+  position: sticky;
+  left: 0;
+}
+.rail-track {
+  display: flex;
+  gap: var(--gap);
+  width: max-content;
+  padding: 0 var(--pad) 2rem;
+}
+.rail-card {
+  width: var(--card);
+  flex: none;
+  scroll-snap-align: center;
+}
+.ticker-list {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.45em;
+  padding-inline: 1.25rem;
+}
+.ticker-list[aria-hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Studio: words of the introduction light up one after the other. */
+    @keyframes light-up {
+      from {
+        opacity: 0.3;
+      }
+    }
+    .light-up {
+      view-timeline: --text block;
+    }
+    .light-up > span {
+      animation: light-up linear both;
+      animation-timeline: --text;
+      --at: calc(var(--i) / var(--words) * 34%);
+      animation-range: cover calc(12% + var(--at)) cover calc(20% + var(--at));
+    }
+
+    /* Studio: each project stops at the top and steps back as the next covers it. */
+    .stack {
+      gap: 0;
+      view-timeline: --stack block;
+    }
+    .stack-item {
+      min-width: 0;
+      position: sticky;
+      top: var(--top, 5rem);
+      padding-bottom: 1.5rem;
+    }
+    .stack-item:not(:last-child) > .stack-card {
+      transform-origin: 50% 0;
+      animation: step-back linear both;
+      animation-timeline: --stack;
+      animation-range: exit-crossing calc(var(--i) / var(--count) * 100%) exit-crossing calc((var(--i) + 1) / var(--count) * 100%);
+    }
+    @keyframes step-back {
+      to {
+        transform: scale(0.9);
+        filter: brightness(0.6);
+      }
+    }
+    .stack-picture > img {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 55%;
+    }
+    @keyframes settle {
+      from {
+        transform: scale(1.3);
+      }
+    }
+
+    /* Kinetic: the row travels sideways by exactly as much as it is too wide. */
+    .rail:not([data-flat]) {
+      --travel: max(0px, calc(var(--n) * var(--card) + (var(--n) - 1) * var(--gap) + 2 * var(--pad) - 100cqw));
+      height: calc(100svh - 4rem + var(--travel));
+      view-timeline: --rail block;
+      view-timeline-inset: 4rem 0px;
+    }
+    .rail:not([data-flat]) > .rail-view {
+      position: sticky;
+      top: 4rem;
+      height: calc(100svh - 4rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: clip;
+    }
+    .rail:not([data-flat]) .rail-track {
+      animation: travel linear both;
+      animation-timeline: --rail;
+      animation-range: contain 0% contain 100%;
+    }
+    .rail:not([data-flat]) .rail-picture {
+      animation: drift linear both;
+      animation-timeline: --rail;
+      animation-range: contain 0% contain 100%;
+    }
+    @keyframes travel {
+      to {
+        transform: translateX(calc(-1 * var(--travel)));
+      }
+    }
+    @keyframes drift {
+      from {
+        transform: scale(1.16) translateX(6%);
+      }
+      to {
+        transform: scale(1.16) translateX(-6%);
+      }
+    }
+
+    /* Kinetic: skills slide by one full list, so every word passes the middle. */
+    .ticker {
+      display: flex;
+      width: max-content;
+      animation: tick linear both;
+      animation-timeline: view();
+    }
+    .ticker[data-reverse] {
+      animation-direction: reverse;
+    }
+    .ticker-list,
+    .ticker-list[aria-hidden] {
+      display: flex;
+      flex-wrap: nowrap;
+      padding-inline: 0 0;
+      font-size: clamp(2.5rem, 7.5vw, 5.5rem);
+      padding-right: 0.45em;
+    }
+    @keyframes tick {
+      from {
+        transform: translateX(0);
+      }
+      to {
+        transform: translateX(-33.333%);
+      }
+    }
+
+    /* Kinetic: headings open up from narrow to wide as they arrive. */
+    .kinetic h2.display {
+      animation: open-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+    .kinetic .rail:not([data-flat]) h2.display {
+      animation-timeline: --rail;
+      animation-range: entry 0% entry 100%;
+    }
+    @keyframes open-up {
+      from {
+        font-stretch: 75%;
+        font-weight: 400;
+      }
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

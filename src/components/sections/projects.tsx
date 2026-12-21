@@ -60,7 +60,7 @@ function Media({ project, className }: { project: ProjectItem; className?: strin
   );
 }
 
-function Title({ project, className }: { project: ProjectItem; className?: string }) {
+export function ProjectTitle({ project, className }: { project: ProjectItem; className?: string }) {
   return (
     <h3 className={cn("text-balance font-semibold leading-tight tracking-tight", className)}>
       {project.href ? (
@@ -74,10 +74,10 @@ function Title({ project, className }: { project: ProjectItem; className?: strin
   );
 }
 
-function Details({ project }: { project: ProjectItem }) {
+export function ProjectDetails({ project, className }: { project: ProjectItem; className?: string }) {
   return (
     <div className="space-y-3">
-      <Md className="prose max-w-[60ch] text-pretty leading-relaxed text-muted-foreground dark:prose-invert">{project.description}</Md>
+      <Md className={cn("prose max-w-[60ch] text-pretty leading-relaxed text-muted-foreground dark:prose-invert", className)}>{project.description}</Md>
       {project.tags && project.tags.length > 0 && (
         <ul className="flex flex-wrap text-sm" aria-label="Tags">
           {project.tags.map((t, j) => (
@@ -107,10 +107,10 @@ function ProjectShowcase({ project, lead }: { project: ProjectItem; lead: boolea
       <Media project={project} />
       <div className={cn("mt-5 grid gap-x-8 gap-y-3", lead && "sm:grid-cols-2")}>
         <div className="flex items-baseline justify-between gap-4 sm:justify-start">
-          <Title project={project} className={lead ? "text-2xl sm:text-4xl" : "text-2xl"} />
+          <ProjectTitle project={project} className={lead ? "text-2xl sm:text-4xl" : "text-2xl"} />
           {project.dates && <p className="flex-none text-muted-foreground">{project.dates}</p>}
         </div>
-        <Details project={project} />
+        <ProjectDetails project={project} />
       </div>
     </article>
   );
@@ -123,10 +123,10 @@ function ProjectRow({ project }: { project: ProjectItem }) {
       <Media project={project} />
       <div className="space-y-3">
         <div className="flex items-baseline justify-between gap-4">
-          <Title project={project} className="text-2xl sm:text-3xl" />
+          <ProjectTitle project={project} className="text-2xl sm:text-3xl" />
           {project.dates && <p className="flex-none text-muted-foreground">{project.dates}</p>}
         </div>
-        <Details project={project} />
+        <ProjectDetails project={project} />
       </div>
     </article>
   );

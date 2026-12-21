@@ -9,7 +9,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 /*
- * Demo pages for the three presets: /presets/developer, /presets/designer,
+ * Demo pages for the presets: /presets/developer, /presets/designer,
  * /presets/video-creator. They only exist when the preset switcher is on
  * (site.showPresetSwitcher or NEXT_PUBLIC_DEMO_MODE=true).
  */

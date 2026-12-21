@@ -8,7 +8,8 @@ import type { ReactNode } from "react";
 /** Page frame: skip link, top bar, content and footer. `narrow` is for pages you read. */
 export function PageShell({ p, children, homeHref, narrow, demoBar = p.site.showPresetSwitcher }: { p: ResolvedPortfolio; children: ReactNode; homeHref?: string; narrow?: boolean; demoBar?: boolean }) {
   return (
-    <div className="flex min-h-dvh flex-col">
+    // --above: height of anything over the top bar, so full-screen openings still fit the first screen
+    <div className="flex min-h-dvh flex-col" style={{ "--above": demoBar ? "3.5rem" : "0px" } as React.CSSProperties}>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground"

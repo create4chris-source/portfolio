@@ -4,7 +4,7 @@
  * ============================================================================
  *
  *  How it works, in 4 steps:
- *   1. Pick a preset (developer, designer or videoCreator).
+ *   1. Pick a preset (developer, designer, videoCreator, studio or kinetic).
  *   2. Set your site settings (theme, light/dark mode, URL).
  *   3. Switch sections on or off.
  *   4. Fill in your own details below.
@@ -28,7 +28,7 @@ import { definePortfolio } from "@/lib/config/define";
 
 export default definePortfolio({
   // ---------------------------------------------------------------------------
-  // 1. PRESET: "developer" | "designer" | "videoCreator"
+  // 1. PRESET: "developer" | "designer" | "videoCreator" | "studio" | "kinetic"
   // ---------------------------------------------------------------------------
   preset: "developer",
 

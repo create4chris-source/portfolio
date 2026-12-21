@@ -1,4 +1,7 @@
-import { isSectionVisible, type ResolvedPortfolio, type SectionId } from "@/lib/config";
+import { isSectionVisible, type PresetName, type ResolvedPortfolio, type SectionId } from "@/lib/config";
+import { cn } from "@/lib/utils";
+import { KineticHero, KineticProjects, KineticSkills } from "./designs/kinetic";
+import { StudioHero, StudioProjects } from "./designs/studio";
 import { AboutSection } from "./sections/about";
 import { CertificationsSection } from "./sections/certifications";
 import { ContactSection } from "./sections/contact";
@@ -25,14 +28,20 @@ const SECTIONS: Record<SectionId, SectionComponent> = {
   contact: ContactSection,
 };
 
+/** Templates with their own layout for some sections. The rest stay shared. */
+const DESIGNS: Partial<Record<PresetName, Partial<Record<SectionId, SectionComponent>>>> = {
+  studio: { hero: StudioHero, projects: StudioProjects },
+  kinetic: { hero: KineticHero, projects: KineticProjects, skills: KineticSkills },
+};
+
 /** Renders every visible section in the configured order. */
 export function Portfolio({ p }: { p: ResolvedPortfolio }) {
   const visible = p.sectionOrder.filter((id) => isSectionVisible(p, id));
   return (
     // The contact block shares the footer's color, so it runs straight into it.
-    <div className={visible.at(-1) === "contact" ? undefined : "pb-24"}>
+    <div className={cn(p.preset, visible.at(-1) !== "contact" && "pb-24")}>
       {visible.map((id) => {
-        const Component = SECTIONS[id];
+        const Component = DESIGNS[p.preset]?.[id] ?? SECTIONS[id];
         return <Component key={id} p={p} />;
       })}
     </div>

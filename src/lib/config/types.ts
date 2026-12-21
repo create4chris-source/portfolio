@@ -23,7 +23,7 @@ export type SectionId = (typeof SECTION_IDS)[number];
 export const THEME_NAMES = ["mono", "ocean", "forest", "sunset", "orchid"] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];
 
-export const PRESET_NAMES = ["developer", "designer", "videoCreator"] as const;
+export const PRESET_NAMES = ["developer", "designer", "videoCreator", "studio", "kinetic"] as const;
 export type PresetName = (typeof PRESET_NAMES)[number];
 
 export type ColorMode = "light" | "dark" | "system";

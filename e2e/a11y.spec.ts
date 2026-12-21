@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
  * in light and dark mode. Preset pages only exist in demo mode, so they are
  * skipped when they return 404.
  */
-const PAGES = ["", "blog/", "blog/page/2/", "blog/write-a-post/", "blog/show-code/", "blog/make-this-site-yours/", "blog/add-photos-and-video/", "builder/", "presets/designer/", "presets/video-creator/", "this-page-does-not-exist/"];
+const PAGES = ["", "blog/", "blog/page/2/", "blog/write-a-post/", "blog/show-code/", "blog/make-this-site-yours/", "blog/add-photos-and-video/", "builder/", "presets/designer/", "presets/video-creator/", "presets/studio/", "presets/kinetic/", "this-page-does-not-exist/"];
 
 for (const scheme of ["light", "dark"] as const) {
   for (const path of PAGES) {

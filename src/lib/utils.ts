@@ -34,8 +34,19 @@ export function withBase(src: string | undefined) {
   return base + src;
 }
 
+/**
+ * Repairs links typed without their beginning: "unilag.edu.ng" becomes
+ * "https://unilag.edu.ng" and "me@mail.com" becomes "mailto:me@mail.com".
+ */
+export function fixLink(href: string) {
+  const link = href.trim();
+  if (/^[^\s@/:]+@[^\s@/:]+\.[a-z]{2,}$/i.test(link)) return `mailto:${link}`;
+  return /^[a-z\d-]+(\.[a-z\d-]+)*\.[a-z]{2,}(:\d+)?([/?#].*)?$/i.test(link) ? `https://${link}` : link;
+}
+
 /** Props for an <a> tag: external links open in a new tab safely. */
-export function linkProps(href: string) {
+export function linkProps(typed: string) {
+  const href = fixLink(typed);
   return isExternalUrl(href)
     ? { href, target: "_blank", rel: "noopener noreferrer" }
     : { href: withBase(href) };

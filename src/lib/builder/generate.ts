@@ -72,7 +72,7 @@ import { definePortfolio } from "@/lib/config/define";
 `;
 
 const NOTES: Record<string, string> = {
-  preset: `// Fallback content for anything left out: "developer" | "designer" | "videoCreator"`,
+  preset: `// The template: "developer" | "designer" | "videoCreator" | "studio" | "kinetic"`,
   site: `// Themes: "mono" | "ocean" | "forest" | "sunset" | "orchid". colorMode: "light" | "dark" | "system"`,
   sections: `// true = show, false = hide. Empty sections hide on their own.`,
   profile: `// Your details`,

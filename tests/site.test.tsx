@@ -8,6 +8,8 @@ import { getSortedPosts, postSlug } from "@/lib/blog";
 import { resolveSiteUrl } from "@/lib/config";
 import { rehypeShiki } from "@/lib/rehype-shiki";
 import { pageUrl } from "@/lib/site-url";
+import { HeroActions } from "@/components/sections/hero";
+import { fixLink } from "@/lib/utils";
 import { ExperienceSection } from "@/components/sections/experience";
 import { resolvePortfolio } from "@/lib/config";
 import userConfig from "../portfolio.config";
@@ -42,6 +44,23 @@ describe("site URL", () => {
     process.env.STATIC_EXPORT = "true";
     assert.ok(pageUrl("/blog").endsWith("/blog/"));
     delete process.env.STATIC_EXPORT;
+  });
+});
+
+describe("links", () => {
+  it("repairs addresses typed without https:// or mailto:", () => {
+    assert.equal(fixLink("unilag.edu.ng"), "https://unilag.edu.ng");
+    assert.equal(fixLink(" www.example.com/a?b=1 "), "https://www.example.com/a?b=1");
+    assert.equal(fixLink("me@mail.com"), "mailto:me@mail.com");
+    for (const fine of ["#projects", "/cv.pdf", "https://x.com/me", "mailto:me@mail.com", "tel:+123", "", "javascript:alert(1)"]) assert.equal(fixLink(fine), fine);
+  });
+
+  it("leaves out buttons that lead to a section that isn't on the page", () => {
+    const p = resolvePortfolio(userConfig, { preset: "developer", presetOnly: true });
+    assert.match(renderToStaticMarkup(<HeroActions p={p} />), /See my work/);
+    const html = renderToStaticMarkup(<HeroActions p={{ ...p, projects: { items: [] } }} />);
+    assert.doesNotMatch(html, /See my work/);
+    assert.match(html, /Get in touch/);
   });
 });
 

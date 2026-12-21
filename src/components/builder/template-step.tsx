@@ -19,7 +19,7 @@ export function TemplateStep({ form, onPick }: { form: Form; onPick: (name: Pres
     <div className="grid gap-10">
       <fieldset>
         <legend className="sr-only">Template</legend>
-        <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
           {PRESET_NAMES.map((name) => {
             const meta = PRESET_META[name];
             return (
@@ -31,7 +31,10 @@ export function TemplateStep({ form, onPick }: { form: Form; onPick: (name: Pres
                     <Check className="size-4" aria-hidden="true" />
                   </span>
                 </span>
-                <span className="mt-2.5 block font-semibold">{meta.label}</span>
+                <span className="mt-2.5 flex items-center gap-2.5 font-semibold">
+                  {meta.label}
+                  {meta.animated && <span className="rounded bg-accent px-2 py-0.5 text-xs text-accent-foreground">Animated</span>}
+                </span>
                 <span className="block text-sm text-muted-foreground">{meta.about}</span>
               </label>
             );
