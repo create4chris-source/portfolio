@@ -24,10 +24,42 @@ const isSampleFile = (src?: string) => /^\/(samples|placeholders)\/|^\/cv-exampl
 const isSampleLink = (url: string) => /your-(username|channel)|@example\.com/i.test(url);
 const isSampleEmail = (email?: string) => /@example\.(com|org|net)$/i.test(email ?? "");
 
-function isSampleItem(key: (typeof LISTS)[number], item: unknown): boolean {
-  const { image, quote } = item as { image?: string; quote?: string };
-  return sampleItems[key].has(stable(item)) || isSampleFile(image) || /\(sample quote\.\)/i.test(quote ?? "");
+type Item = Record<string, unknown>;
+type ListKey = (typeof LISTS)[number];
+
+/** Parts of an entry that are easy to overlook after typing your own name or title over it. */
+const PARTS = ["description", "highlights", "image", "logo", "video", "credentialId", "quote"] as const;
+const sampleParts = new Map<string, Set<string>>(
+  LISTS.flatMap((key) =>
+    PARTS.map((part) => [`${key}.${part}`, new Set(presets.flatMap((p) => (p[key].items as unknown[] as Item[]).filter((x) => x[part]).map((x) => stable(x[part]))))] as const),
+  ),
+);
+const isExampleUrl = (url: unknown) => typeof url === "string" && /^https?:\/\/(www\.)?example\.com\b/i.test(url);
+
+/** A copy of an entry without its made-up parts. What the person typed is never touched. */
+function withoutSampleParts(key: ListKey, item: Item): Item {
+  const next = { ...item };
+  for (const part of PARTS) {
+    const value = next[part];
+    const isSample = sampleParts.get(`${key}.${part}`)!.has(stable(value)) || ((part === "image" || part === "logo") && isSampleFile(value as string)) || (part === "quote" && /\(sample quote\.\)/i.test(String(value)));
+    // Descriptions and quotes are required text, so they become empty instead of missing.
+    if (value && isSample) {
+      if (part === "description" || part === "quote") next[part] = "";
+      else delete next[part];
+    }
+  }
+  if (isExampleUrl(next.href)) delete next.href;
+  if (Array.isArray(next.links)) next.links = next.links.filter((l: Item) => !isExampleUrl(l.href));
+  return next;
 }
+
+/** An entry nobody changed. */
+const isUntouched = (key: ListKey, item: unknown) => sampleItems[key].has(stable(item));
+const hasSampleParts = (key: ListKey, item: unknown) => isUntouched(key, item) || stable(withoutSampleParts(key, item as Item)) !== stable(item);
+
+/** Untouched entries go; edited ones stay, minus their made-up parts. */
+const cleanItems = (key: ListKey, items: unknown[]) =>
+  items.filter((item) => !isUntouched(key, item)).map((item) => withoutSampleParts(key, item as Item)).filter((item) => key !== "testimonials" || item.quote);
 
 /** Sample text either says so ("Sample case studies") or is word for word from a preset. */
 const isSampleText = (text: string | undefined, from: (p: PortfolioContent) => string | undefined) =>
@@ -41,7 +73,7 @@ export function removeSamples(content: PortfolioContent): PortfolioContent {
   const next = structuredClone(content);
   const { profile, hero, about } = next;
   for (const key of LISTS) {
-    next[key].items = (next[key].items as unknown[]).filter((item) => !isSampleItem(key, item)) as never;
+    next[key].items = cleanItems(key, next[key].items) as never;
     if (isSampleSubtitle(next[key].subtitle)) delete next[key].subtitle;
   }
   if (findSampleSections(next).includes("skills")) next.skills.groups = [];
@@ -72,7 +104,7 @@ export function findSampleSections(content: PortfolioContent, sections?: Partial
   const found = new Set<ContentKey>();
   for (const key of LISTS) {
     const section = content[key];
-    if ((section?.items as unknown[] | undefined)?.some((item) => isSampleItem(key, item)) || (section?.items.length && isSampleSubtitle(section.subtitle))) found.add(key);
+    if ((section?.items as unknown[] | undefined)?.some((item) => hasSampleParts(key, item)) || (section?.items.length && isSampleSubtitle(section.subtitle))) found.add(key);
   }
   if (presets.some((p) => stable(p.skills) === stable(content.skills))) found.add("skills");
   const { hero, about } = content;

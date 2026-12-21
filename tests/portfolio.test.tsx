@@ -141,6 +141,40 @@ describe("removing samples", () => {
   });
 });
 
+describe("removing samples from entries someone typed over", () => {
+  it("keeps the entry and drops only the made-up parts", () => {
+    const content = stateFromPreset("developer").content;
+    Object.assign(content.projects.items[0]!, { title: "My real shop", description: "I built this." });
+    Object.assign(content.experience.items[0]!, { company: "Real Co", role: "Editor" });
+    Object.assign(content.testimonials.items[0]!, { quote: "Lovely to work with.", name: "Real Client" });
+    const cleaned = cleanContent(removeSamples(content));
+    assert.equal(cleaned.projects.items.length, 1);
+    assert.equal(cleaned.projects.items[0]!.title, "My real shop");
+    assert.equal(cleaned.projects.items[0]!.description, "I built this.");
+    assert.equal(cleaned.projects.items[0]!.image, undefined);
+    assert.equal(cleaned.experience.items.length, 1);
+    assert.equal(cleaned.experience.items[0]!.company, "Real Co");
+    assert.equal(cleaned.experience.items[0]!.logo, undefined);
+    assert.equal(cleaned.experience.items[0]!.highlights, undefined);
+    assert.equal(cleaned.testimonials.items[0]!.quote, "Lovely to work with.");
+    assert.deepEqual(findSampleSections(cleaned), ["profile"]);
+  });
+
+  for (const preset of PRESET_NAMES) {
+    it(`${preset}: changing only the first field never loses an entry`, () => {
+      const content = stateFromPreset(preset).content;
+      content.projects.items.forEach((x, i) => (x.title = `Mine ${i}`));
+      content.experience.items.forEach((x, i) => (x.company = `Mine ${i}`));
+      content.education.items.forEach((x, i) => (x.school = `Mine ${i}`));
+      content.services.items.forEach((x, i) => (x.title = `Mine ${i}`));
+      content.certifications.items.forEach((x, i) => (x.name = `Mine ${i}`));
+      const cleaned = cleanContent(removeSamples(content));
+      for (const key of ["projects", "experience", "education", "services", "certifications"] as const) assert.equal(cleaned[key].items.length, content[key].items.length, key);
+      assert.deepEqual(findSampleSections(cleaned), ["profile"]);
+    });
+  }
+});
+
 describe("removing samples from an untouched form", () => {
   for (const preset of PRESET_NAMES) {
     it(`${preset}: nothing made up is left except the name`, () => {
