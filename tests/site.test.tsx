@@ -75,7 +75,7 @@ describe("sections handle odd content", () => {
 
   it("a job without a start date doesn't show a stray dash", () => {
     const html = renderToStaticMarkup(
-      <ExperienceSection p={{ ...base, experience: { items: [{ company: "Sample Co", role: "Helper", start: "" }] } }} index={0} />,
+      <ExperienceSection p={{ ...base, experience: { items: [{ company: "Sample Co", role: "Helper", start: "" }] } }} />,
     );
     assert.ok(!html.includes("–"));
   });

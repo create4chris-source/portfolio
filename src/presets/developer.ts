@@ -9,14 +9,14 @@ export const developer: PortfolioContent = {
     name: "Alex Example",
     role: "Full-Stack Developer",
     location: "Remote",
-    avatar: "/placeholders/avatar-developer.svg",
+    avatar: "/samples/alex.svg",
     availability: "Open to new projects",
     cv: { url: "/cv-example.pdf", label: "Download CV" },
   },
   hero: {
-    greeting: "Hi, I'm {firstName}",
+    greeting: "{firstName} builds fast web apps.",
     intro:
-      "I build fast, accessible web apps with TypeScript, React and Node.js. This is sample text from the Developer preset.",
+      "I work in TypeScript, React and Node.js, from the first screen to the database behind it. This is sample text from the Developer preset.",
     buttons: [
       { label: "See my work", href: "#projects" },
       { label: "Get in touch", href: "#contact" },
@@ -92,13 +92,14 @@ export const developer: PortfolioContent = {
     ],
   },
   projects: {
-    subtitle: "A few things I've built. All of these are sample projects.",
+    layout: "list",
+    subtitle: "Sample projects. Replace them with your own.",
     items: [
       {
         title: "Metrics Dashboard",
         description: "A real-time analytics dashboard with charts, filters and CSV export.",
         dates: "2025",
-        image: "/placeholders/project-dashboard.svg",
+        image: "/samples/dashboard.webp",
         tags: ["Next.js", "PostgreSQL", "Charts"],
         href: "https://example.com",
         links: [{ label: "Source", href: "https://example.com/source" }],
@@ -107,7 +108,7 @@ export const developer: PortfolioContent = {
         title: "Booking App",
         description: "Mobile-first booking flow with payments and email reminders.",
         dates: "2024",
-        image: "/placeholders/project-mobile.svg",
+        image: "/samples/booking.webp",
         tags: ["React Native", "Node.js"],
         href: "https://example.com",
       },
@@ -122,7 +123,7 @@ export const developer: PortfolioContent = {
         title: "Team Wiki",
         description: "A searchable knowledge base with Markdown editing.",
         dates: "2023",
-        image: "/placeholders/project-webapp.svg",
+        image: "/samples/wiki.webp",
         tags: ["TypeScript", "Search"],
         href: "https://example.com",
       },

@@ -1,28 +1,23 @@
 import { CustomizeMenu } from "@/components/customize-menu";
 import { SOCIAL_LABELS, SocialIconSvg } from "@/components/icons";
+import { MobileMenu } from "@/components/mobile-menu";
 import { ModeToggle } from "@/components/mode-toggle";
-import type { ResolvedPortfolio } from "@/lib/config";
+import { isSectionVisible, type ResolvedPortfolio, type SectionId } from "@/lib/config";
+import { cn, linkProps, withBase } from "@/lib/utils";
 import { PRESET_META } from "@/presets";
-import { cn, linkProps } from "@/lib/utils";
-import { Download, House, Notebook } from "lucide-react";
-import type { ReactNode } from "react";
 
-export const dockItem =
-  "flex size-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer";
+const NAV_SECTIONS: [SectionId, string][] = [
+  ["projects", "Work"],
+  ["about", "About"],
+  ["services", "Services"],
+  ["experience", "Experience"],
+  ["contact", "Contact"],
+];
 
-function DockLink({ href, label, children, download, className }: { href: string; label: string; children: ReactNode; download?: boolean; className?: string }) {
-  return (
-    <li className={className}>
-      <a {...linkProps(href)} download={download || undefined} aria-label={label} title={label} className={dockItem}>
-        {children}
-      </a>
-    </li>
-  );
-}
+const iconButton =
+  "flex size-11 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-field-foreground/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-field-foreground lg:size-10";
 
-const Divider = () => <li aria-hidden="true" className="mx-0.5 h-6 w-px self-center bg-border" />;
-
-/** Floating bottom bar. Works without JavaScript except the two toggle buttons. */
+/** Top bar: your name, links to the sections you switched on, and the theme buttons. */
 export function Navbar({ p, homeHref = "/" }: { p: ResolvedPortfolio; homeHref?: string }) {
   const socials = p.socials.filter((s) => s.showInNav).slice(0, 4);
   const presets = p.site.showPresetSwitcher
@@ -32,49 +27,56 @@ export function Navbar({ p, homeHref = "/" }: { p: ResolvedPortfolio; homeHref?:
         href: `/presets/${PRESET_META[name].slug}`,
       }))
     : undefined;
-  const showCustomize = p.site.showThemePicker || Boolean(presets);
+  const home = withBase(homeHref);
+  const links = NAV_SECTIONS.filter(([id]) => isSectionVisible(p, id)).map(([id, label]) => ({ label, href: `${home}#${id}` }));
+  if (p.site.blog) links.splice(-1, 0, { label: "Blog", href: withBase("/blog") });
 
   return (
-    <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-2 pb-[env(safe-area-inset-bottom)]">
-      <ul className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border bg-card/85 p-1.5 shadow-lg shadow-primary/5 backdrop-blur-xl [scrollbar-width:none]">
-        <DockLink href={homeHref} label="Home">
-          <House className="size-[18px]" aria-hidden="true" />
-        </DockLink>
-        {p.site.blog && (
-          <DockLink href="/blog" label="Blog">
-            <Notebook className="size-[18px]" aria-hidden="true" />
-          </DockLink>
+    <header className="field sticky top-0 z-40">
+      <div className="wrap flex h-16 items-center gap-2">
+        <a href={home} className="mr-auto min-w-0 truncate rounded-sm py-2 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-field-foreground">
+          {p.profile.name}
+        </a>
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center">
+            {links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href} className="rounded-md px-3 py-2.5 text-sm font-medium decoration-2 underline-offset-8 hover:underline focus-visible:outline-2 focus-visible:outline-field-foreground">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {socials.length > 0 && (
+          <ul className="ml-2 hidden items-center lg:flex">
+            {socials.map((s, i) => {
+              const label = s.label ?? SOCIAL_LABELS[s.icon];
+              return (
+                <li key={`${s.url}-${i}`}>
+                  <a {...linkProps(s.url)} aria-label={label} title={label} className={iconButton}>
+                    <SocialIconSvg icon={s.icon} className="size-[18px]" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         )}
-        {socials.length > 0 && <Divider />}
-        {socials.map((s, i) => (
-          // On very narrow phones only the first two social links fit in the bar.
-          <DockLink key={`${s.url}-${i}`} href={s.url} label={s.label ?? SOCIAL_LABELS[s.icon]} className={i >= 2 ? "max-[400px]:hidden" : undefined}>
-            <SocialIconSvg icon={s.icon} className="size-[18px]" />
-          </DockLink>
-        ))}
-        {(p.profile.cv || showCustomize || p.site.showModeToggle) && <Divider />}
-        {p.profile.cv && (
-          <DockLink href={p.profile.cv.url} label={p.profile.cv.label ?? "Download CV"} download>
-            <Download className="size-[18px]" aria-hidden="true" />
-          </DockLink>
-        )}
-        {showCustomize && (
-          <li>
-            <CustomizeMenu
-              className={dockItem}
-              defaultTheme={p.site.theme}
-              showThemes={p.site.showThemePicker}
-              presets={presets}
-              currentPreset={p.preset}
-            />
-          </li>
-        )}
-        {p.site.showModeToggle && (
-          <li>
-            <ModeToggle className={cn(dockItem)} />
-          </li>
-        )}
-      </ul>
-    </nav>
+        <div className="-mr-2 flex items-center">
+          {(p.site.showThemePicker || presets) && (
+            <CustomizeMenu className={iconButton} defaultTheme={p.site.theme} showThemes={p.site.showThemePicker} presets={presets} currentPreset={p.preset} />
+          )}
+          {p.site.showModeToggle && <ModeToggle className={iconButton} />}
+          <MobileMenu
+            className={cn(iconButton, "lg:hidden")}
+            links={[
+              ...links,
+              ...(p.profile.cv ? [{ label: p.profile.cv.label ?? "Download CV", href: withBase(p.profile.cv.url), download: true }] : []),
+              ...socials.map((s) => ({ ...linkProps(s.url), label: s.label ?? SOCIAL_LABELS[s.icon] })),
+            ]}
+          />
+        </div>
+      </div>
+    </header>
   );
 }

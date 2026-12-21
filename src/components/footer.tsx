@@ -1,36 +1,43 @@
+import { hasSamplePosts } from "@/lib/blog";
 import type { ResolvedPortfolio } from "@/lib/config";
 import { withBase } from "@/lib/utils";
 
+const link = "underline underline-offset-4 hover:decoration-2";
+
 /** Footer with credits, plus a reminder while sample content is still showing. */
 export function Footer({ p }: { p: ResolvedPortfolio }) {
-  const year = new Date().getFullYear();
+  const samples: string[] = [...p.sampleSections];
+  if (!p.site.demoMode && p.site.blog && hasSamplePosts) samples.push("blog posts");
   return (
-    <footer className="mt-20 space-y-4 border-t pt-8 text-center text-xs text-muted-foreground">
-      {p.sampleSections.length > 0 && (
-        <p role="note" className="mx-auto max-w-md rounded-lg border border-dashed px-4 py-3">
-          <strong className="font-semibold text-foreground">Sample content:</strong> {p.sampleSections.join(", ")} still
-          use the &ldquo;{p.preset}&rdquo; preset. Edit <code>portfolio.config.ts</code> to replace them.
-        </p>
-      )}
-      {p.site.demoMode && (
+    <footer className="field text-sm">
+      <div className="wrap flex flex-col gap-4 pb-10 pt-8 sm:flex-row sm:items-baseline sm:justify-between">
         <p>
-          <a href={withBase("/builder")} className="font-medium text-primary underline underline-offset-4">
-            Make your own config file with the form builder
+          © {new Date().getFullYear()} {p.profile.name}
+        </p>
+        <p className="flex flex-wrap gap-x-6 gap-y-2">
+          {p.site.demoMode && (
+            <a href={withBase("/builder")} className={link}>
+              Make your own with the form builder
+            </a>
+          )}
+          <a href="https://github.com/create4chris-source/portfolio" target="_blank" rel="noopener noreferrer" className={link}>
+            Get this template
           </a>
         </p>
+      </div>
+      {samples.length > 0 && (
+        <div role="note" className="bg-foreground py-4 text-background">
+          <p className="wrap">
+            <strong className="font-semibold">Sample content on this page:</strong> {samples.join(", ")}. Replace it in <code>portfolio.config.ts</code>
+            {samples.includes("blog posts") && (
+              <>
+                {" "}and the <code>content</code> folder
+              </>
+            )}
+            , and this note goes away.
+          </p>
+        </div>
       )}
-      <p>
-        © {year} {p.profile.name}. Built with the open-source{" "}
-        <a
-          href="https://github.com/create4chris-source/portfolio"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline underline-offset-4 hover:text-foreground"
-        >
-          portfolio template
-        </a>
-        .
-      </p>
     </footer>
   );
 }

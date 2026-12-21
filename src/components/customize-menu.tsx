@@ -83,17 +83,17 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
         <Palette className="size-[18px]" aria-hidden="true" />
       </button>
       {open && createPortal(
-        // Rendered into <body> so the scrollable dock cannot clip it.
+        // Rendered into <body> so it uses the plain page colors, not the header's.
         <div
           ref={panelRef}
           id={panelId}
           role="dialog"
           aria-label="Customize"
-          className="fixed bottom-24 left-1/2 z-50 w-[min(18rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-xl"
+          className="fixed right-4 top-[4.5rem] z-50 max-h-[calc(100dvh-5.5rem)] w-[min(18rem,calc(100vw-2rem))] overflow-y-auto rounded-lg border bg-popover p-4 text-popover-foreground shadow-xl"
         >
           {presets && presets.length > 0 && (
             <div className="mb-4">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Preset</p>
+              <p className="mb-2 text-sm font-semibold">Preset</p>
               <ul className="grid gap-1">
                 {presets.map((pr) => (
                   <li key={pr.name}>
@@ -101,7 +101,7 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
                       href={withBase(pr.href)}
                       aria-current={pr.name === currentPreset ? "page" : undefined}
                       className={cn(
-                        "flex h-10 items-center justify-between rounded-lg px-3 text-sm hover:bg-accent",
+                        "flex h-10 items-center justify-between rounded-md px-3 text-sm hover:bg-accent",
                         pr.name === currentPreset && "bg-accent font-medium text-accent-foreground",
                       )}
                     >
@@ -122,7 +122,7 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
           )}
           {showThemes && (
             <fieldset>
-              <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Color theme</legend>
+              <legend className="mb-2 text-sm font-semibold">Color theme</legend>
               <div className="flex flex-wrap gap-2">
                 {THEMES.map((t) => (
                   <button
@@ -133,12 +133,12 @@ export function CustomizeMenu({ className, defaultTheme, showThemes, presets, cu
                     aria-label={`${t.label} theme`}
                     title={t.label}
                     className={cn(
-                      "flex size-10 items-center justify-center rounded-full ring-offset-2 ring-offset-popover transition-transform hover:scale-105",
+                      "flex size-10 items-center justify-center rounded-md border ring-offset-2 ring-offset-popover focus-visible:outline-2 focus-visible:outline-ring",
                       theme === t.name && "ring-2 ring-foreground",
                     )}
-                    style={{ backgroundColor: t.swatch }}
+                    style={{ backgroundColor: t.swatch, color: t.onSwatch }}
                   >
-                    {theme === t.name && <Check className="size-4 text-white" aria-hidden="true" />}
+                    {theme === t.name && <Check className="size-4" aria-hidden="true" />}
                   </button>
                 ))}
               </div>

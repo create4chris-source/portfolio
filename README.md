@@ -19,7 +19,7 @@ Don't want to edit code? Fill in the **[config builder](https://create4chris-sou
 
 ## Screenshots
 
-| Developer · Ocean · light | Designer · Orchid · dark | Video Creator · Sunset · dark |
+| Developer, Ocean, light | Designer, Orchid, dark | Video Creator, Sunset, dark |
 | --- | --- | --- |
 | <img src="docs/screenshots/mobile-developer-light.png" alt="Developer preset on a phone" width="260"> | <img src="docs/screenshots/mobile-designer-dark.png" alt="Designer preset on a phone in dark mode" width="260"> | <img src="docs/screenshots/mobile-video-dark.png" alt="Video Creator preset on a phone in dark mode" width="260"> |
 
@@ -29,8 +29,8 @@ Don't want to edit code? Fill in the **[config builder](https://create4chris-sou
 
 - **One config file.** Everything you see on the page comes from [`portfolio.config.ts`](./portfolio.config.ts). Every field has a comment.
 - **3 presets:** Developer, Designer and Video Creator, each filled with clearly fake sample content.
-- **10 sections:** Hero, About, Services, Experience, Education, Skills, Projects, Certifications, Testimonials, Contact. Switch any of them off with `false`. Empty sections hide on their own. You can also change their order.
-- **5 color themes** (Mono, Ocean, Forest, Sunset, Orchid) and light/dark mode.
+- **10 sections:** Hero, Projects, About, Services, Experience, Education, Skills, Certifications, Testimonials, Contact. Switch any of them off with `false`. Empty sections hide on their own. You can also change their order.
+- **5 color themes** (Mono, Ocean, Forest, Sunset, Orchid), each with light and dark mode. The theme colors the header, the opening screen and the contact section, so changing it changes the whole site.
 - **Photos, videos and a CV.** Use images anywhere, embed YouTube, Vimeo or your own `.mp4`, and offer a CV download button.
 - **SEO built in:** page title and description, social preview image, favicon, `sitemap.xml`, `robots.txt` and structured data, all generated from your config.
 - **Mobile first.** Tested at 360px, 390px, 768px and desktop widths.
@@ -82,7 +82,7 @@ site: {
 }
 ```
 
-Any section you have not written yourself shows the preset's sample content, and a small "Sample content" note appears at the bottom of the page until you replace it. That way you don't publish fake testimonials by accident.
+Any section you have not written yourself shows the preset's sample content. While sample text is left anywhere on the page, even one fake quote, a "Sample content" note at the bottom says which sections still have it. The config builder shows the same list.
 
 To replace a section such as `projects`, copy it from `src/presets/developer.ts` (or `designer.ts`, `video-creator.ts`) into `portfolio.config.ts` and edit it.
 
@@ -96,6 +96,18 @@ sections: {
 },
 sectionOrder: ["hero", "projects", "about", "contact"], // optional
 ```
+
+### Show your projects as pictures or as a list
+
+```ts
+projects: {
+  layout: "showcase", // big pictures, for visual work (the default)
+  // layout: "list",  // compact rows, for work that is mostly text
+  items: [/* ... */],
+}
+```
+
+The first project gets the most space, so put your best one first.
 
 ### Videos
 
@@ -124,6 +136,8 @@ summary: "One sentence that shows in the post list and in link previews."
 
 Write the post here. **Markdown** works.
 ```
+
+The posts that come with the template have `sample: true`. Delete them, or write over them and remove that line.
 
 You can also add `updatedAt`, `author` and `image` (a cover for link previews, for example `"/blog/cover.png"` in `public/blog`). The file name becomes the address: `content/my-first-post.mdx` is `/blog/my-first-post`.
 
@@ -195,6 +209,7 @@ Other commands:
 
 ```
 portfolio.config.ts     ← edit this
+public/samples/         ← sample pictures
 public/                 ← your photos, videos, CV
 content/                ← blog posts (optional)
 src/presets/            ← the three sample presets

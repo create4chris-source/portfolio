@@ -1,21 +1,18 @@
 import type { ThemeName } from "@/lib/config/types";
 
-/** Display names and swatch colors for the theme picker. */
-export const THEMES: { name: ThemeName; label: string; swatch: string }[] = [
-  { name: "mono", label: "Mono", swatch: "oklch(0.3 0 0)" },
-  { name: "ocean", label: "Ocean", swatch: "oklch(0.55 0.17 255)" },
-  { name: "forest", label: "Forest", swatch: "oklch(0.55 0.13 155)" },
-  { name: "sunset", label: "Sunset", swatch: "oklch(0.65 0.17 45)" },
-  { name: "orchid", label: "Orchid", swatch: "oklch(0.55 0.2 320)" },
+/** Names and swatches for the theme picker. The swatch is the theme's --field color. */
+export const THEMES: { name: ThemeName; label: string; swatch: string; onSwatch: string }[] = [
+  { name: "mono", label: "Mono", swatch: "#dedede", onSwatch: "#0f0f0f" },
+  { name: "ocean", label: "Ocean", swatch: "#0040bb", onSwatch: "#f6faff" },
+  { name: "forest", label: "Forest", swatch: "#00472b", onSwatch: "#e7f5d1" },
+  { name: "sunset", label: "Sunset", swatch: "#ffa323", onSwatch: "#361404" },
+  { name: "orchid", label: "Orchid", swatch: "#edacde", onSwatch: "#380c36" },
 ];
 
-/** Accent colors used by the generated social preview image (hex for next/og). */
-export const THEME_HEX: Record<ThemeName, { accent: string; soft: string }> = {
-  mono: { accent: "#262626", soft: "#f4f4f5" },
-  ocean: { accent: "#2563eb", soft: "#eff6ff" },
-  forest: { accent: "#15803d", soft: "#f0fdf4" },
-  sunset: { accent: "#ea580c", soft: "#fff7ed" },
-  orchid: { accent: "#c026d3", soft: "#fdf4ff" },
-};
+/** The same colors by name, for generated images (favicon and link previews). */
+export const THEME_HEX = Object.fromEntries(THEMES.map((t) => [t.name, { field: t.swatch, ink: t.onSwatch }])) as Record<
+  ThemeName,
+  { field: string; ink: string }
+>;
 
 export const THEME_STORAGE_KEY = "portfolio-color-theme";

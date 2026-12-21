@@ -2,6 +2,7 @@ import { PageShell } from "@/components/page-shell";
 import { Portfolio } from "@/components/portfolio";
 import { portfolio, rawConfig, resolvePortfolio } from "@/lib/config";
 import type { PresetName } from "@/lib/config/types";
+import { THEME_STORAGE_KEY } from "@/lib/themes";
 import { PRESET_META } from "@/presets";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -39,8 +40,11 @@ export default async function PresetPage({ params }: { params: Promise<{ preset:
   const name = findPreset((await params).preset);
   if (!name || !portfolio.site.showPresetSwitcher) notFound();
   const p = resolvePortfolio(rawConfig, { preset: name, presetOnly: true });
+  // Each demo opens in its own color, unless the visitor already picked one.
+  const themeScript = `try{if(!localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)}))document.documentElement.dataset.theme=${JSON.stringify(PRESET_META[name].theme)}}catch(e){}`;
   return (
     <PageShell p={p} homeHref={`/presets/${PRESET_META[name].slug}`}>
+      <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       <Portfolio p={p} />
     </PageShell>
   );

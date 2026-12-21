@@ -9,7 +9,7 @@ export const designer: PortfolioContent = {
     name: "Sam Sample",
     role: "Product & Brand Designer",
     location: "Example City",
-    avatar: "/placeholders/avatar-designer.svg",
+    avatar: "/samples/sam.svg",
     availability: "Booking projects for next month",
     cv: { url: "/cv-example.pdf", label: "Download résumé" },
   },
@@ -25,7 +25,7 @@ export const designer: PortfolioContent = {
   about: {
     body:
       "I design interfaces, brand systems and the small details in between. My process is simple: listen, sketch, test with real people, and polish.\n\nThis is placeholder text. Replace it in `portfolio.config.ts`.",
-    photo: { src: "/placeholders/about-workspace.svg", alt: "A placeholder image of a design workspace" },
+    photo: { src: "/samples/desk.webp", alt: "A drawing of a desk with an open sketchbook, a pencil and a cup of coffee" },
     highlights: [
       { value: "6 yrs", label: "Designing" },
       { value: "30+", label: "Brands" },
@@ -61,10 +61,10 @@ export const designer: PortfolioContent = {
     title: "Selected work",
     subtitle: "Sample case studies. Swap in your own images and links.",
     items: [
-      { title: "Bloom Brand Identity", description: "Logo, palette and packaging for a fictional plant shop.", image: "/placeholders/project-brand.svg", tags: ["Branding", "Packaging"], href: "https://example.com", links: [{ label: "Case study", href: "https://example.com/case-study" }] },
-      { title: "Finance App Redesign", description: "A calmer, simpler money app for first-time savers.", image: "/placeholders/project-webdesign.svg", tags: ["UI/UX", "Mobile"], href: "https://example.com" },
-      { title: "Festival Posters", description: "A series of bold posters for a made-up music festival.", image: "/placeholders/project-poster.svg", tags: ["Print", "Illustration"] },
-      { title: "Studio Website", description: "Portfolio site for a fictional architecture studio.", image: "/placeholders/project-webapp.svg", tags: ["Web design"] },
+      { title: "Bloom Brand Identity", description: "Logo, palette and packaging for a fictional plant shop.", image: "/samples/brand.webp", tags: ["Branding", "Packaging"], href: "https://example.com", links: [{ label: "Case study", href: "https://example.com/case-study" }] },
+      { title: "Finance App Redesign", description: "A calmer, simpler money app for first-time savers.", image: "/samples/finance.webp", tags: ["UI/UX", "Mobile"], href: "https://example.com" },
+      { title: "Festival Posters", description: "A series of bold posters for a made-up music festival.", image: "/samples/poster.webp", tags: ["Print", "Illustration"] },
+      { title: "Studio Website", description: "Portfolio site for a fictional architecture studio.", image: "/samples/studio.webp", tags: ["Web design"] },
     ],
   },
   certifications: {

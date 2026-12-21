@@ -1,34 +1,32 @@
-import { LogoMark, Section } from "@/components/section";
+import { Logo, rows, Section, textLink } from "@/components/section";
 import type { ResolvedPortfolio } from "@/lib/config";
 import { linkProps } from "@/lib/utils";
 
-export function EducationSection({ p, index }: { p: ResolvedPortfolio; index: number }) {
+export function EducationSection({ p }: { p: ResolvedPortfolio }) {
   const { education } = p;
   return (
-    <Section id="education" title={education.title ?? "Education"} subtitle={education.subtitle} index={index}>
-      <ul className="space-y-5">
+    <Section id="education" title={education.title ?? "Education"} subtitle={education.subtitle}>
+      <ul className={rows}>
         {education.items.map((e, i) => (
-          <li key={`${e.school}-${i}`} className="flex gap-4">
-            <LogoMark src={e.logo} alt={e.school} />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between sm:gap-4">
-                <h3 className="font-semibold leading-snug">
-                  {e.href ? (
-                    <a {...linkProps(e.href)} className="underline-offset-4 hover:underline">
-                      {e.school}
-                    </a>
-                  ) : (
-                    e.school
-                  )}
-                </h3>
-                {(e.start || e.end) && (
-                  <p className="flex-none text-xs tabular-nums text-muted-foreground sm:pt-1">
-                    {[e.start, e.end].filter(Boolean).join(" – ")}
+          <li key={`${e.school}-${i}`} className="grid gap-x-8 gap-y-2 py-6 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+            <p className="text-muted-foreground">{[e.start, e.end].filter(Boolean).join(" – ")}</p>
+            <div className="flex min-w-0 items-start justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-semibold leading-snug">{e.degree || e.school}</h3>
+                {e.degree && (
+                  <p className="mt-0.5">
+                    {e.href ? (
+                      <a {...linkProps(e.href)} className={textLink}>
+                        {e.school}
+                      </a>
+                    ) : (
+                      e.school
+                    )}
                   </p>
                 )}
+                {e.description && <p className="mt-2 max-w-prose leading-relaxed text-muted-foreground">{e.description}</p>}
               </div>
-              <p className="text-sm text-muted-foreground">{e.degree}</p>
-              {e.description && <p className="mt-1 text-sm text-muted-foreground">{e.description}</p>}
+              <Logo src={e.logo} />
             </div>
           </li>
         ))}

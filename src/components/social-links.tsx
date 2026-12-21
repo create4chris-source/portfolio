@@ -2,26 +2,22 @@ import { SOCIAL_LABELS, SocialIconSvg } from "@/components/icons";
 import type { SocialLink } from "@/lib/config/types";
 import { linkProps } from "@/lib/utils";
 
-/** A row of round social icon links with accessible names. */
+/** Social links with their names written out, for use on the color field. */
 export function SocialLinks({ socials }: { socials: SocialLink[] }) {
   if (!socials?.length) return null;
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Social links">
-      {socials.map((s, i) => {
-        const label = s.label ?? SOCIAL_LABELS[s.icon];
-        return (
-          <li key={`${s.url}-${i}`}>
-            <a
-              {...linkProps(s.url)}
-              aria-label={label}
-              title={label}
-              className="flex size-11 items-center justify-center rounded-full border bg-background text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <SocialIconSvg icon={s.icon} className="size-[18px]" />
-            </a>
-          </li>
-        );
-      })}
+    <ul className="mt-10 flex flex-wrap gap-x-7 gap-y-2" aria-label="Social links">
+      {socials.map((s, i) => (
+        <li key={`${s.url}-${i}`}>
+          <a
+            {...linkProps(s.url)}
+            className="inline-flex min-h-11 items-center gap-2 font-medium decoration-2 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-field-foreground"
+          >
+            <SocialIconSvg icon={s.icon} className="size-[18px]" />
+            {s.label ?? SOCIAL_LABELS[s.icon]}
+          </a>
+        </li>
+      ))}
     </ul>
   );
 }

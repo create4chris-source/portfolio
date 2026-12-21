@@ -7,6 +7,7 @@
  */
 import {
   PRESET_NAMES,
+  PROJECT_LAYOUTS,
   SECTION_IDS,
   SERVICE_ICONS,
   SOCIAL_ICONS,
@@ -190,6 +191,7 @@ export function coerceContent(raw: unknown, preset: PresetName): PortfolioConten
     };
   });
 
+  const layout = obj(pick("projects")).layout;
   const certifications = coerceList<CertificationItem>(pick("certifications"), (x) => {
     const o = obj(x);
     return {
@@ -226,7 +228,8 @@ export function coerceContent(raw: unknown, preset: PresetName): PortfolioConten
   });
 
   return compact({
-    profile, hero, about, services, experience, education, skills, projects, certifications, testimonials, contact, socials,
+    profile, hero, about, services, experience, education, skills, certifications, testimonials, contact, socials,
+    projects: { ...projects, layout: layout === undefined ? undefined : oneOf(layout, PROJECT_LAYOUTS, "showcase") },
   });
 }
 
@@ -367,7 +370,7 @@ export function cleanContent(c: PortfolioContent): PortfolioContent {
         .map((g) => ({ name: t(g.name), skills: texts(g.skills) ?? [] }))
         .filter((g) => g.skills.length > 0),
     },
-    projects: section(c.projects, (x) =>
+    projects: { layout: c.projects.layout, ...section(c.projects, (x) =>
       t(x.title)
         ? {
             title: req(x.title),
@@ -380,7 +383,7 @@ export function cleanContent(c: PortfolioContent): PortfolioContent {
             links: links(x.links),
           }
         : undefined,
-    ),
+    ) },
     certifications: section(c.certifications, (x) =>
       t(x.name)
         ? { name: req(x.name), issuer: req(x.issuer), date: t(x.date), href: t(x.href), credentialId: t(x.credentialId) }

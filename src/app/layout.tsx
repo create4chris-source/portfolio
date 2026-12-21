@@ -4,11 +4,13 @@ import { THEME_NAMES } from "@/lib/config/types";
 import { THEME_STORAGE_KEY } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, Mona_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+// latin-ext and vietnamese cover names such as Ṣadé, Nguyễn or Łukasz. Browsers
+// only download those parts when a page uses the letters.
+const sans = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-sans", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 const { site, profile, hero } = portfolio;
@@ -62,7 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {site.showThemePicker && <script dangerouslySetInnerHTML={{ __html: themeScript }} />}
       </head>
-      <body className={cn("relative min-h-dvh bg-background font-sans text-foreground antialiased", geist.variable, geistMono.variable)}>
+      <body className={cn("relative min-h-dvh bg-background font-sans text-foreground antialiased", sans.variable, geistMono.variable)}>
         <ThemeProvider attribute="class" defaultTheme={site.colorMode} enableSystem disableTransitionOnChange>
           {children}
         </ThemeProvider>

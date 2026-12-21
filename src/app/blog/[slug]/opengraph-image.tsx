@@ -1,5 +1,5 @@
 import { portfolio } from "@/lib/config";
-import { loadImage, OgCard } from "@/lib/og";
+import { loadImage, OgCard, ogOptions } from "@/lib/og";
 import { getPost, getSortedPosts, postSlug } from "@/lib/blog";
 import { ImageResponse } from "next/og";
 
@@ -26,6 +26,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       heading={post?.title ?? "Blog"}
       sub={post?.summary ?? ""}
     />,
-    size,
+    await ogOptions(),
   );
 }

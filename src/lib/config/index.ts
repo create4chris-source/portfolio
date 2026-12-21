@@ -1,5 +1,6 @@
 import userConfig from "@config";
 import { PRESETS } from "@/presets";
+import { findSampleSections } from "./samples";
 import {
   SECTION_IDS,
   type ContentKey,
@@ -63,14 +64,12 @@ export function resolvePortfolio(
   const demoMode = isDemoMode(config);
 
   const content = {} as PortfolioContent;
-  const sampleSections: ContentKey[] = [];
   for (const key of CONTENT_KEYS) {
     const own = options.presetOnly ? undefined : config[key];
     if (own !== undefined) {
       (content as unknown as Record<string, unknown>)[key] = own;
     } else {
       (content as unknown as Record<string, unknown>)[key] = preset[key];
-      sampleSections.push(key);
     }
   }
 
@@ -93,7 +92,7 @@ export function resolvePortfolio(
     },
     sections: { ...config.sections },
     sectionOrder: order,
-    sampleSections: demoMode ? [] : sampleSections,
+    sampleSections: demoMode ? [] : findSampleSections(content, config.sections),
   };
 }
 

@@ -1,24 +1,24 @@
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
 import type { ResolvedPortfolio } from "@/lib/config";
+import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
-/** Page frame: skip link, decorative header, content column, footer and dock. */
-export function PageShell({ p, children, homeHref }: { p: ResolvedPortfolio; children: ReactNode; homeHref?: string }) {
+/** Page frame: skip link, top bar, content and footer. `narrow` is for pages you read. */
+export function PageShell({ p, children, homeHref, narrow }: { p: ResolvedPortfolio; children: ReactNode; homeHref?: string; narrow?: boolean }) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-foreground"
       >
         Skip to content
       </a>
-      <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-0 h-40" aria-hidden="true" />
-      <main id="main" className="relative z-10 mx-auto w-full max-w-2xl px-5 pb-32 pt-12 sm:px-6 sm:pt-20">
-        {children}
-        <Footer p={p} />
-      </main>
       <Navbar p={p} homeHref={homeHref} />
-    </>
+      <main id="main" className={cn("flex-1", narrow && "mx-auto w-full max-w-3xl px-5 pb-24 pt-12 sm:px-8 sm:pt-20")}>
+        {children}
+      </main>
+      <Footer p={p} />
+    </div>
   );
 }

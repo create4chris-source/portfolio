@@ -3,6 +3,7 @@
 import { CheckField, Group, inputClass, ListField, Repeater, SelectField, smallButton, TextField } from "@/components/builder/fields";
 import { generateConfigSource } from "@/lib/builder/generate";
 import { cleanContent, COLOR_MODES, coerceContent, coerceState, stateFromPreset, toConfig, type BuilderState } from "@/lib/builder/model";
+import { findSampleSections } from "@/lib/config/samples";
 import { parseConfigSource } from "@/lib/builder/parse";
 import {
   PRESET_NAMES,
@@ -74,6 +75,7 @@ export function ConfigBuilder() {
   }, [state, loaded]);
 
   const source = useMemo(() => generateConfigSource(toConfig(state)), [state]);
+  const samples = useMemo(() => findSampleSections(cleanContent(state.content), state.sections), [state]);
 
   /** Immutable update helper: copy the state, change the copy. */
   const edit = (fn: (draft: BuilderState) => void) =>
@@ -107,14 +109,9 @@ export function ConfigBuilder() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-8 sm:px-6 sm:pt-12">
+    <div className="mx-auto w-full max-w-[76rem] px-5 pb-24 pt-12 sm:px-8 sm:pt-16">
       <header className="mb-8 max-w-2xl space-y-3">
-        <p className="text-sm">
-          <a href={withBase("/")} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">
-            ← Back to the site
-          </a>
-        </p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Config builder</h1>
+        <h1 className="display text-4xl sm:text-5xl">Config builder</h1>
         <p className="text-pretty text-muted-foreground">
           Fill in the form and this page writes your <code className="rounded bg-muted px-1 py-0.5 text-sm">portfolio.config.ts</code> for you, with every quote and comma in the right place. Nothing is uploaded: it all happens on this page, and your progress is saved in this browser only.
         </p>
@@ -177,7 +174,7 @@ export function ConfigBuilder() {
             <TextField label="Location" placeholder="Remote" value={c.profile.location} onChange={(v) => edit((d) => void (d.content.profile.location = v))} />
             <TextField label="Photo" type="url" placeholder="/photo.jpg" hint={PATH_HINT} value={c.profile.avatar} onChange={(v) => edit((d) => void (d.content.profile.avatar = v))} />
             <TextField label="Status line" placeholder="Open to new projects" hint="Leave empty to hide the badge." value={c.profile.availability} onChange={(v) => edit((d) => void (d.content.profile.availability = v))} />
-            <TextField label="Initials (shown when there is no photo)" placeholder="AE" value={c.profile.initials} onChange={(v) => edit((d) => void (d.content.profile.initials = v))} />
+            <TextField label="Initials (for the browser tab icon)" placeholder="AE" value={c.profile.initials} onChange={(v) => edit((d) => void (d.content.profile.initials = v))} />
             <TextField
               label="CV or résumé file"
               type="url"
@@ -250,7 +247,7 @@ export function ConfigBuilder() {
                   <SelectField label="Icon" value={s.icon} options={socialOptions} onChange={(icon) => set({ icon })} />
                   <TextField label="Link" type="url" placeholder="https://..." hint='For email use "mailto:you@example.com".' value={s.url} onChange={(url) => set({ url })} />
                   <TextField label="Name" placeholder="GitHub" value={s.label} onChange={(label) => set({ label })} />
-                  <CheckField label="Also show in the bottom bar" checked={Boolean(s.showInNav)} onChange={(showInNav) => set({ showInNav })} />
+                  <CheckField label="Also show at the top of every page" checked={Boolean(s.showInNav)} onChange={(showInNav) => set({ showInNav })} />
                 </>
               )}
             />
@@ -307,7 +304,16 @@ export function ConfigBuilder() {
           </Group>
 
           <Group title="Projects">
-            <ListHeading value={c.projects} onChange={(v) => setContent("projects", v)} />
+            <SelectField
+              label="Layout"
+              value={c.projects.layout ?? "showcase"}
+              options={[
+                { value: "showcase", label: "Showcase: big pictures" },
+                { value: "list", label: "List: compact rows" },
+              ]}
+              onChange={(layout) => edit((d) => void (d.content.projects.layout = layout))}
+            />
+            <ListHeading value={c.projects} onChange={(v) => setContent("projects", { ...c.projects, ...v })} />
             <Repeater
               noun="project"
               items={c.projects.items}
@@ -439,7 +445,7 @@ export function ConfigBuilder() {
           </Group>
         </form>
 
-        <Output source={source} />
+        <Output source={source} samples={samples} />
       </div>
     </div>
   );
@@ -511,7 +517,7 @@ function ImportBox({ onImport }: { onImport: (state: BuilderState) => void }) {
   );
 }
 
-function Output({ source }: { source: string }) {
+function Output({ source, samples }: { source: string; samples: string[] }) {
   const [status, setStatus] = useState("");
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -549,11 +555,16 @@ function Output({ source }: { source: string }) {
   };
 
   return (
-    <section id="output" aria-labelledby="output-heading" className="grid min-w-0 content-start gap-4 scroll-mt-4 lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:self-start lg:overflow-y-auto">
+    <section id="output" aria-labelledby="output-heading" className="grid min-w-0 content-start gap-4 scroll-mt-4 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto">
       <div className="grid gap-3 rounded-xl border bg-card p-4">
         <h2 id="output-heading" className="text-lg font-semibold">
           Your portfolio.config.ts
         </h2>
+        {samples.length > 0 && (
+          <p className="rounded-lg bg-accent px-3 py-2.5 text-sm text-accent-foreground">
+            <strong className="font-semibold">Still has sample content:</strong> {samples.join(", ")}. Replace or remove it before you publish, or switch the section off.
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={copy} className={cn(smallButton, "border-transparent bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground")}>
             {status.startsWith("Copied") ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />} Copy

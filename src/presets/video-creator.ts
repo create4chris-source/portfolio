@@ -10,7 +10,7 @@ export const videoCreator: PortfolioContent = {
     name: "Riley Demo",
     role: "Video Editor & Content Creator",
     location: "Example City",
-    avatar: "/placeholders/avatar-video.svg",
+    avatar: "/samples/riley.svg",
     availability: "Taking edits for brands and creators",
     cv: { url: "/cv-example.pdf", label: "Download rate card" },
   },
@@ -25,7 +25,7 @@ export const videoCreator: PortfolioContent = {
     video: {
       url: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
       title: "Showreel (sample: Big Buck Bunny, Blender Foundation, CC BY 3.0)",
-      poster: "/placeholders/video-reel.svg",
+      poster: "/samples/reel.webp",
     },
   },
   about: {
@@ -64,9 +64,9 @@ export const videoCreator: PortfolioContent = {
     title: "Featured videos",
     subtitle: "Tap a video to play it. These are open-licensed sample films.",
     items: [
-      { title: "Short Film Edit", description: "Sample: *Sintel* by the Blender Foundation (CC BY 3.0).", video: { url: "https://www.youtube.com/watch?v=eRsGyueVLvQ", title: "Sintel (sample video)", poster: "/placeholders/video-doc.svg" }, tags: ["Short film", "Color"] },
+      { title: "Short Film Edit", description: "Sample: *Sintel* by the Blender Foundation (CC BY 3.0).", video: { url: "https://www.youtube.com/watch?v=eRsGyueVLvQ", title: "Sintel (sample video)", poster: "/samples/film.webp" }, tags: ["Short film", "Color"] },
       { title: "Product Ad", description: "A 15-second product ad from a local video file.", video: { url: "/videos/sample-clip.mp4", title: "Product ad (sample clip)" }, tags: ["Ad", "Motion"] },
-      { title: "Documentary Trailer", description: "Trailer cut for a fictional documentary.", image: "/placeholders/video-ad.svg", tags: ["Trailer"], href: "https://example.com" },
+      { title: "Documentary Trailer", description: "Trailer cut for a fictional documentary.", image: "/samples/trailer.webp", tags: ["Trailer"], href: "https://example.com" },
     ],
   },
   certifications: {

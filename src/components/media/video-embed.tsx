@@ -94,13 +94,12 @@ export function VideoEmbed({ video, className, variant = "player" }: Props) {
           className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
         />
       ) : (
-        <div className="size-full bg-linear-to-br from-primary/30 via-muted to-primary/10" />
+        <div className="size-full bg-field" />
       )}
-      <span className="absolute inset-0 bg-black/25 transition-colors group-hover:bg-black/35" />
-      <span className="absolute left-1/2 top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-white/30 transition-transform group-hover:scale-110 group-focus-visible:scale-110">
+      <span className="absolute left-1/2 top-1/2 flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black text-white transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110">
         <Play className="ml-0.5 size-6 fill-current" aria-hidden="true" />
       </span>
-      <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/70 to-transparent px-4 pb-3 pt-8 text-sm font-medium text-white">
+      <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/85 to-transparent px-4 pb-3 pt-12 text-sm font-medium text-white">
         {video.title}
       </span>
     </button>

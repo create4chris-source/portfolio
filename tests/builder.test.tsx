@@ -82,8 +82,8 @@ describe("builder: presets round-trip", () => {
       const config = toConfig(stateFromPreset(preset));
       const evaluated = await evaluate(generateConfigSource(config));
       assert.deepStrictEqual(evaluated, config);
-      // And the site renders it without falling back to sample content.
-      assert.deepStrictEqual(resolvePortfolio(evaluated).sampleSections, []);
+      // Sample content is still sample content after a trip through the builder.
+      if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") assert.equal(resolvePortfolio(evaluated).sampleSections.length, 12);
     });
 
     it(`${preset}: importing the generated file gives back the same form data`, () => {

@@ -1,7 +1,6 @@
 import { getSortedPosts, postSlug } from "@/lib/blog";
 import { paginate } from "@/lib/pagination";
 import { formatDate } from "@/lib/utils";
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 export const PAGE_SIZE = 5;
@@ -23,40 +22,29 @@ export function BlogList({ page }: { page: number }) {
   const { items, pagination } = paginate(posts, { page, pageSize: PAGE_SIZE });
 
   return (
-    <section aria-labelledby="blog-heading" className="animate-fade-up">
-      <h1 id="blog-heading" className="mb-2 flex items-center gap-2 text-2xl font-semibold tracking-tight">
+    <section aria-labelledby="blog-heading">
+      <h1 id="blog-heading" className="display mb-3 text-4xl sm:text-5xl">
         Blog
-        <span className="rounded-md border border-border bg-card px-2 py-1 text-sm font-normal text-muted-foreground">
-          {posts.length} {posts.length === 1 ? "post" : "posts"}
-        </span>
       </h1>
-      <p className="mb-8 text-sm text-muted-foreground">Notes, guides and updates.</p>
+      <p className="mb-10 text-lg text-muted-foreground">Notes, guides and updates.</p>
 
       {items.length > 0 ? (
         <>
-          <ol className="flex flex-col gap-5" start={(pagination.page - 1) * PAGE_SIZE + 1}>
-            {items.map((post, i) => {
+          <ol className="divide-y divide-border border-y border-border" start={(pagination.page - 1) * PAGE_SIZE + 1}>
+            {items.map((post) => {
               const slug = postSlug(post);
-              const n = (pagination.page - 1) * PAGE_SIZE + i + 1;
               return (
                 <li key={slug}>
                   <Link
                     href={`/blog/${slug}`}
-                    className="group flex items-start gap-x-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    className="group block py-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <span aria-hidden="true" className="mt-[5px] font-mono text-xs font-medium tabular-nums">
-                      {String(n).padStart(2, "0")}.
-                    </span>
-                    <span className="flex flex-1 flex-col gap-y-1.5">
-                      <span className="text-lg font-medium tracking-tight">
+                    <span className="flex flex-col gap-y-2">
+                      <span className="text-balance text-xl font-semibold leading-snug tracking-tight decoration-2 underline-offset-4 group-hover:underline sm:text-2xl">
                         {post.title}
-                        <ChevronRight
-                          className="ml-1 inline-block size-4 -translate-x-2 stroke-3 text-muted-foreground opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-                          aria-hidden="true"
-                        />
                       </span>
-                      {post.summary && <span className="text-sm text-muted-foreground">{post.summary}</span>}
-                      <time dateTime={post.publishedAt} className="text-xs text-muted-foreground">
+                      {post.summary && <span className="max-w-prose text-pretty leading-relaxed text-muted-foreground">{post.summary}</span>}
+                      <time dateTime={post.publishedAt} className="text-sm text-muted-foreground">
                         {formatDate(post.publishedAt)}
                       </time>
                     </span>

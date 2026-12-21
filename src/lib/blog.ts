@@ -11,3 +11,6 @@ export function getSortedPosts(): Post[] {
 }
 
 export const getPost = (slug: string) => allPosts.find((p) => postSlug(p) === slug);
+
+/** True while the posts that came with the template are still in /content. */
+export const hasSamplePosts = allPosts.some((p) => p.sample);

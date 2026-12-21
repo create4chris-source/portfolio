@@ -16,6 +16,8 @@ const posts = defineCollection({
         author: z.string().optional(),
         summary: z.string(),
         image: z.string().optional(),
+        // Marks the posts that came with the template; remove it from your own.
+        sample: z.boolean().optional(),
         content: z.string(),
     }),
     transform: async (document, context) => {

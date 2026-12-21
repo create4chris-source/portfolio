@@ -27,18 +27,25 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-field: var(--field);
+  --color-field-foreground: var(--field-foreground);
 }
 
 /*
  * COLOR THEMES
  * ------------
- * "mono" is the base below. Each other theme only overrides the accent colors.
+ * "mono" is the base below. Each other theme overrides a few colors:
+ *   --field    the big color block behind the header, hero and contact
+ *   --primary  links and buttons on the plain background
+ *   --accent   the pale tint behind testimonials and hover states
  * Pick a theme with `site.theme` in portfolio.config.ts.
  * To make your own theme: copy one block, rename it, and add the name to
  * THEME_NAMES in src/lib/config/types.ts and to src/lib/themes.ts.
  */
 :root {
-  --radius: 0.75rem;
+  --field: oklch(0.9 0 0);
+  --field-foreground: oklch(0.17 0 0);
+  --radius: 0.5rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.16 0 0);
   --card: oklch(1 0 0);
@@ -60,6 +67,8 @@
 }
 
 .dark {
+  --field: oklch(0.27 0 0);
+  --field-foreground: oklch(0.97 0 0);
   --background: oklch(0.16 0 0);
   --foreground: oklch(0.975 0 0);
   --card: oklch(0.2 0 0);
@@ -82,6 +91,8 @@
 
 /* Ocean: calm blue */
 [data-theme="ocean"] {
+  --field: oklch(0.43 0.2 262);
+  --field-foreground: oklch(0.985 0.01 262);
   --primary: oklch(0.5 0.17 255);
   --primary-foreground: oklch(0.99 0 0);
   --accent: oklch(0.96 0.025 250);
@@ -89,6 +100,8 @@
   --ring: oklch(0.6 0.15 255);
 }
 .dark[data-theme="ocean"] {
+  --field: oklch(0.38 0.17 262);
+  --field-foreground: oklch(0.97 0.015 262);
   --background: oklch(0.17 0.02 260);
   --card: oklch(0.21 0.025 260);
   --primary: oklch(0.75 0.13 245);
@@ -101,6 +114,8 @@
 
 /* Forest: deep green */
 [data-theme="forest"] {
+  --field: oklch(0.35 0.085 160);
+  --field-foreground: oklch(0.95 0.05 125);
   --primary: oklch(0.48 0.12 155);
   --primary-foreground: oklch(0.99 0 0);
   --accent: oklch(0.96 0.03 155);
@@ -108,6 +123,8 @@
   --ring: oklch(0.6 0.12 155);
 }
 .dark[data-theme="forest"] {
+  --field: oklch(0.31 0.07 160);
+  --field-foreground: oklch(0.94 0.05 125);
   --background: oklch(0.17 0.015 160);
   --card: oklch(0.21 0.02 160);
   --primary: oklch(0.78 0.14 155);
@@ -120,6 +137,8 @@
 
 /* Sunset: warm orange */
 [data-theme="sunset"] {
+  --field: oklch(0.79 0.165 68);
+  --field-foreground: oklch(0.24 0.06 45);
   --primary: oklch(0.56 0.17 40);
   --primary-foreground: oklch(0.99 0 0);
   --accent: oklch(0.965 0.025 50);
@@ -127,6 +146,8 @@
   --ring: oklch(0.65 0.16 45);
 }
 .dark[data-theme="sunset"] {
+  --field: oklch(0.72 0.155 65);
+  --field-foreground: oklch(0.2 0.05 45);
   --background: oklch(0.17 0.015 45);
   --card: oklch(0.21 0.02 45);
   --primary: oklch(0.76 0.15 55);
@@ -139,6 +160,8 @@
 
 /* Orchid: purple-pink */
 [data-theme="orchid"] {
+  --field: oklch(0.82 0.1 335);
+  --field-foreground: oklch(0.25 0.09 330);
   --primary: oklch(0.5 0.2 320);
   --primary-foreground: oklch(0.99 0 0);
   --accent: oklch(0.965 0.025 320);
@@ -146,6 +169,8 @@
   --ring: oklch(0.6 0.18 320);
 }
 .dark[data-theme="orchid"] {
+  --field: oklch(0.74 0.115 332);
+  --field-foreground: oklch(0.21 0.08 330);
   --background: oklch(0.17 0.02 315);
   --card: oklch(0.21 0.025 315);
   --primary: oklch(0.76 0.15 325);
@@ -156,44 +181,83 @@
   --ring: oklch(0.7 0.15 325);
 }
 
-/* Entrance animation. Pure CSS, so content is visible even without JavaScript. */
-@keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.animate-fade-up {
-  animation: fade-up 0.5s ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-up {
-    animation: none;
-  }
-  html {
-    scroll-behavior: auto !important;
-  }
-}
-
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: 5rem;
   -webkit-text-size-adjust: 100%;
 }
 
-/* Decorative dotted header, tinted with the theme color. No JavaScript, no canvas. */
-.dot-grid {
-  background-image: radial-gradient(
-    color-mix(in oklch, var(--primary) 35%, transparent) 1px,
-    transparent 1px
-  );
-  background-size: 14px 14px;
-  mask-image: linear-gradient(to bottom, black, transparent);
-  -webkit-mask-image: linear-gradient(to bottom, black, transparent);
+::selection {
+  background: var(--field);
+  color: var(--field-foreground);
+}
+
+/* Page width shared by every section. */
+.wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 40rem) {
+  .wrap {
+    padding-inline: 2rem;
+  }
+}
+
+/* Headlines use the wide cut of the same typeface as the text. */
+.display {
+  font-stretch: 116%;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* The theme's color block. Focus rings and selection flip so they stay visible on it. */
+.field {
+  --ring: var(--field-foreground);
+  background: var(--field);
+  color: var(--field-foreground);
+}
+.field ::selection {
+  background: var(--field-foreground);
+  color: var(--field);
+}
+/* Two color blocks in a row touch; everything else keeps its space. */
+[data-band] + [data-band] {
+  margin-top: 0;
+}
+
+/* The one entrance on the page: the headline wipes up, the portrait follows. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes headline {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(0.35em);
+    }
+    to {
+      clip-path: inset(-0.2em);
+      transform: none;
+    }
+  }
+  @keyframes portrait {
+    from {
+      transform: translateY(14%);
+    }
+  }
+  .hero-headline {
+    animation: headline 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .hero-portrait {
+    animation: portrait 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @layer base {
@@ -264,7 +328,7 @@ html {
   }
 
   .prose blockquote {
-    @apply border-l-4 border-primary! pl-4 italic bg-muted/50 p-4 rounded-md rounded-l-none;
+    @apply border-0! bg-accent p-5 not-italic text-accent-foreground rounded-md;
   }
 
   .prose blockquote p {
@@ -303,7 +367,7 @@ html {
   }
 
   .prose tr{
-    @apply hover:bg-accent/50! transition-colors! cursor-pointer! h-10!;
+    @apply h-10!;
   }
 
   .prose :where(th):not(:where([class~="not-prose"] *)) {

@@ -47,11 +47,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const divider = {
-  maskImage: "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
-  WebkitMaskImage: "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)",
-};
-
 export default async function BlogPost({ params }: Props) {
   const { slug } = await params;
   if (!portfolio.site.blog) notFound();
@@ -89,7 +84,7 @@ export default async function BlogPost({ params }: Props) {
         All posts
       </Link>
       <header className="flex flex-col gap-4">
-        <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tighter md:text-4xl">{post.title}</h1>
+        <h1 className="display text-3xl leading-[1.08] sm:text-5xl">{post.title}</h1>
         <p className="text-sm text-muted-foreground">
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
           {post.updatedAt && post.updatedAt !== post.publishedAt && (
@@ -99,8 +94,7 @@ export default async function BlogPost({ params }: Props) {
           )}
         </p>
       </header>
-      <div className="my-6 h-px w-full bg-border" style={divider} />
-      <div className="prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
+      <div className="prose mt-10 max-w-full text-pretty leading-relaxed text-foreground dark:prose-invert">
         <MDXContent code={post.mdx} components={mdxComponents} />
       </div>
 

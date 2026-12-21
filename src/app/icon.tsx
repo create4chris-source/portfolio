@@ -12,7 +12,7 @@ export const contentType = "image/png";
 export default function Icon() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: THEME_HEX[portfolio.site.theme].accent, color: "#fff", fontSize: 30, fontWeight: 700, borderRadius: 16 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: THEME_HEX[portfolio.site.theme].field, color: THEME_HEX[portfolio.site.theme].ink, fontSize: 30, fontWeight: 700, borderRadius: 16 }}>
         {getInitials(portfolio.profile)}
       </div>
     ),

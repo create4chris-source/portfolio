@@ -10,7 +10,7 @@ import { ServicesSection } from "./sections/services";
 import { SkillsSection } from "./sections/skills";
 import { TestimonialsSection } from "./sections/testimonials";
 
-type SectionComponent = (props: { p: ResolvedPortfolio; index: number }) => React.ReactNode;
+type SectionComponent = (props: { p: ResolvedPortfolio }) => React.ReactNode;
 
 const SECTIONS: Record<SectionId, SectionComponent> = {
   hero: HeroSection,
@@ -29,10 +29,11 @@ const SECTIONS: Record<SectionId, SectionComponent> = {
 export function Portfolio({ p }: { p: ResolvedPortfolio }) {
   const visible = p.sectionOrder.filter((id) => isSectionVisible(p, id));
   return (
-    <div className="flex flex-col gap-16 sm:gap-20">
-      {visible.map((id, index) => {
+    // The contact block shares the footer's color, so it runs straight into it.
+    <div className={visible.at(-1) === "contact" ? undefined : "pb-24"}>
+      {visible.map((id) => {
         const Component = SECTIONS[id];
-        return <Component key={id} p={p} index={index} />;
+        return <Component key={id} p={p} />;
       })}
     </div>
   );

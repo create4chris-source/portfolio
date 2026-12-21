@@ -8,12 +8,12 @@
 /** The ten homepage sections, in their default order. */
 export const SECTION_IDS = [
   "hero",
+  "projects",
   "about",
   "services",
   "experience",
   "education",
   "skills",
-  "projects",
   "certifications",
   "testimonials",
   "contact",
@@ -101,7 +101,7 @@ export interface Profile {
   name: string;
   /** Your job title, e.g. "Frontend Developer". */
   role: string;
-  /** Used when there is no photo. Defaults to the first letters of your name. */
+  /** Shown in the browser tab icon. Defaults to the first letters of your name. */
   initials?: string;
   /** City or "Remote". Optional. */
   location?: string;
@@ -210,7 +210,7 @@ export interface SocialLink {
   url: string;
   /** Text for screen readers and tooltips. Defaults to the icon name. */
   label?: string;
-  /** Also show this link in the floating bottom bar. */
+  /** Also show this link at the top of every page (inside the menu on phones). */
   showInNav?: boolean;
 }
 
@@ -234,6 +234,15 @@ export interface ListSection<T> {
   items: T[];
 }
 
+/** Projects can be big pictures ("showcase") or compact rows ("list"). */
+export const PROJECT_LAYOUTS = ["showcase", "list"] as const;
+export type ProjectLayout = (typeof PROJECT_LAYOUTS)[number];
+
+export interface ProjectsSection extends ListSection<ProjectItem> {
+  /** "showcase" (default) for visual work, "list" for work that is mostly text. */
+  layout?: ProjectLayout;
+}
+
 /** Everything that appears on the page. Presets provide a full set. */
 export interface PortfolioContent {
   profile: Profile;
@@ -243,7 +252,7 @@ export interface PortfolioContent {
   experience: ListSection<ExperienceItem>;
   education: ListSection<EducationItem>;
   skills: { title?: string; groups: SkillGroup[] };
-  projects: ListSection<ProjectItem>;
+  projects: ProjectsSection;
   certifications: ListSection<CertificationItem>;
   testimonials: ListSection<TestimonialItem>;
   contact: ContactContent;
@@ -268,6 +277,6 @@ export interface ResolvedPortfolio extends PortfolioContent {
   site: SiteSettings & { url: string; demoMode: boolean };
   sections: SectionToggles;
   sectionOrder: SectionId[];
-  /** Sections still showing the preset's sample content. */
+  /** Sections that still contain sample content (your own copy of it counts too). */
   sampleSections: ContentKey[];
 }

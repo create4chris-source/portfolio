@@ -75,15 +75,15 @@ export default definePortfolio({
     name: "Alex Example",
     role: "Full-Stack Developer",
     location: "Remote",
-    avatar: "/placeholders/avatar-developer.svg", // e.g. "/me.jpg"
+    avatar: "/samples/alex.svg", // e.g. "/me.jpg"
     availability: "Open to new projects", // remove this line to hide the badge
     cv: { url: "/cv-example.pdf", label: "Download CV" }, // your PDF in /public
   },
 
   hero: {
-    greeting: "Hi, I'm {firstName}", // {firstName} and {name} are filled in for you
+    greeting: "{firstName} builds fast web apps.", // {firstName} and {name} are filled in for you
     intro:
-      "I build fast, accessible web apps with TypeScript, React and Node.js. Replace this sentence with your own.",
+      "I work in TypeScript, React and Node.js, from the first screen to the database behind it. Replace this sentence with your own.",
     buttons: [
       { label: "See my work", href: "#projects" },
       { label: "Get in touch", href: "#contact" },
@@ -111,7 +111,7 @@ export default definePortfolio({
 
   // Social links. icon options: github, linkedin, x, bluesky, threads, instagram,
   // facebook, youtube, vimeo, tiktok, twitch, dribbble, behance, figma, medium,
-  // discord, whatsapp, email, phone, website. showInNav adds it to the bottom bar.
+  // discord, whatsapp, email, phone, website. showInNav adds it to the top of every page.
   socials: [
     { icon: "github", url: "https://github.com/your-username", label: "GitHub", showInNav: true },
     { icon: "linkedin", url: "https://www.linkedin.com/in/your-username", label: "LinkedIn", showInNav: true },

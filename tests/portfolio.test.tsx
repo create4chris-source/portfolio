@@ -94,7 +94,18 @@ describe("config merging", () => {
     const p = resolvePortfolio({ ...base, site: { ...base.site, showPresetSwitcher: false } });
     if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return;
     assert.ok(p.sampleSections.includes("projects"));
-    assert.ok(!p.sampleSections.includes("profile"));
+    assert.ok(p.sampleSections.includes("profile"), "the untouched config still says Alex Example");
+  });
+
+  it("finds one leftover sample quote, and clears a section once it is yours", () => {
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") return;
+    const mine = { quote: "Turned up on time.", name: "Test Client" };
+    const leftover = PRESETS.designer.testimonials.items[1]!;
+    const check = (items: (typeof mine)[]) => resolvePortfolio({ ...base, testimonials: { items } }).sampleSections.includes("testimonials");
+    assert.equal(check([mine, leftover]), true);
+    assert.equal(check([mine]), false);
+    const off = resolvePortfolio({ ...base, sections: { ...allOn, testimonials: false } });
+    assert.ok(!off.sampleSections.includes("testimonials"), "switched-off sections are not a problem");
   });
 
   it("your values replace the preset's", () => {

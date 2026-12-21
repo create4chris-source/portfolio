@@ -1,47 +1,46 @@
-import { LogoMark, Section } from "@/components/section";
+import { Logo, rows, Section, textLink } from "@/components/section";
 import type { ResolvedPortfolio } from "@/lib/config";
 import { linkProps } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
 
-export function ExperienceSection({ p, index }: { p: ResolvedPortfolio; index: number }) {
+export function ExperienceSection({ p }: { p: ResolvedPortfolio }) {
   const { experience } = p;
   return (
-    <Section id="experience" title={experience.title ?? "Experience"} subtitle={experience.subtitle} index={index}>
-      <ol className="relative ml-5 space-y-8 border-l border-border pl-8">
-        {experience.items.map((job, i) => (
-          <li key={`${job.company}-${job.role}-${i}`} className="relative">
-            <LogoMark src={job.logo} alt={job.company} className="absolute -left-[52px] top-0" />
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+    <Section id="experience" title={experience.title ?? "Experience"} subtitle={experience.subtitle}>
+      <ol className={rows}>
+        {experience.items.map((job, i) => {
+          const dates = job.start ? `${job.start} – ${job.end ?? "Present"}` : job.end;
+          return (
+            <li key={`${job.company}-${job.role}-${i}`} className="grid gap-x-8 gap-y-3 py-7 sm:grid-cols-[8.5rem_minmax(0,1fr)]">
+              <p className="text-muted-foreground sm:pt-0.5">{dates}</p>
               <div className="min-w-0">
-                <h3 className="font-semibold leading-snug">{job.role}</h3>
-                <p className="text-sm text-muted-foreground">
-                  {job.href ? (
-                    <a {...linkProps(job.href)} className="inline-flex items-center gap-0.5 font-medium text-foreground underline-offset-4 hover:underline">
-                      {job.company}
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </a>
-                  ) : (
-                    <span className="font-medium text-foreground">{job.company}</span>
-                  )}
-                  {job.location && <> · {job.location}</>}
-                </p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-xl font-semibold leading-snug">{job.role}</h3>
+                    <p className="mt-0.5">
+                      {job.href ? (
+                        <a {...linkProps(job.href)} className={textLink}>
+                          {job.company}
+                        </a>
+                      ) : (
+                        <span className="font-medium">{job.company}</span>
+                      )}
+                      {job.location && <span className="text-muted-foreground">, {job.location}</span>}
+                    </p>
+                  </div>
+                  <Logo src={job.logo} />
+                </div>
+                {job.description && <p className="mt-3 max-w-prose text-pretty leading-relaxed text-muted-foreground">{job.description}</p>}
+                {job.highlights && job.highlights.length > 0 && (
+                  <ul className="mt-3 max-w-prose list-disc space-y-1.5 pl-5 leading-relaxed marker:text-primary">
+                    {job.highlights.map((h, j) => (
+                      <li key={j}>{h}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
-              {(job.start || job.end) && (
-                <p className="flex-none text-xs tabular-nums text-muted-foreground sm:pt-1">
-                  {job.start ? `${job.start} – ${job.end ?? "Present"}` : job.end}
-                </p>
-              )}
-            </div>
-            {job.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{job.description}</p>}
-            {job.highlights && job.highlights.length > 0 && (
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted-foreground marker:text-primary">
-                {job.highlights.map((h, j) => (
-                  <li key={j}>{h}</li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
     </Section>
   );
