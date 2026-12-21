@@ -157,8 +157,10 @@ test("progress is saved, and old forms get the new sample name", async ({ page }
   await step(page, "You");
   await expect(page.getByLabel("Full name")).toHaveValue("Saved Sample");
 
+  // Edit the saved form from another page; the open form would save over it.
+  await page.goto("blog/");
   await page.evaluate(() => localStorage.setItem("portfolio-builder:v1", localStorage.getItem("portfolio-builder:v1")!.replace("Saved Sample", "Alex Example")));
-  await page.reload();
+  await page.goto("builder/");
   await step(page, "You");
   await expect(page.getByLabel("Full name")).toHaveValue("Christian Example");
 });
