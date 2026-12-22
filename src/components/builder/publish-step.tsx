@@ -33,6 +33,7 @@ export function PublishStep({ form }: { form: Form }) {
   // A made-up name can't be removed, only replaced.
   const canRemove = useMemo(() => JSON.stringify(cleanContent(removeSamples(state.content))) !== JSON.stringify(cleanContent(state.content)), [state.content]);
   const files = useMemo(() => usedPhotos(cleanContent(state.content), photos), [state.content, photos]);
+  const tips = missing(state);
   const cv = state.content.profile.cv?.url?.trim();
   const hasCv = Boolean(cv?.startsWith("/")) && cv !== "/cv-example.pdf";
   const [done, setDone] = useState(() => loadPlace().done);
@@ -92,10 +93,29 @@ export function PublishStep({ form }: { form: Form }) {
               <p className="text-sm">This keeps what you typed. Sections left empty don&apos;t show on your site.</p>
             </>
           ) : (
-            <p>
-              Go to the <strong>You</strong> step at the top and type your own.
-            </p>
+            <button type="button" className={cn(smallButton, "justify-self-start text-foreground")} onClick={() => form.goTo(1)}>
+              Type your own
+            </button>
           )}
+        </section>
+      )}
+
+      {tips.length > 0 && (
+        <section aria-labelledby="tips" className="grid gap-3 rounded-lg border p-5">
+          <h3 id="tips" className="text-lg font-semibold">
+            Before you publish
+          </h3>
+          <p className="text-muted-foreground">Your site works without these, but they make it stronger.</p>
+          <ul className="divide-y">
+            {tips.map((tip) => (
+              <li key={tip.text} className="flex items-center justify-between gap-4 py-2.5">
+                <span>{tip.text}</span>
+                <button type="button" className={cn(smallButton, "flex-none")} onClick={() => form.goTo(tip.step)} aria-label={`Fix: ${tip.text}`}>
+                  Fix
+                </button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -169,7 +189,7 @@ export function PublishStep({ form }: { form: Form }) {
                 {files.length > 0 && hasCv && ", and "}
                 {hasCv && (
                   <>
-                    your CV. Its name has to be <code>{cv!.slice(1)}</code>
+                    your CV. Its name has to be <code>{fileName(cv!)}</code>
                   </>
                 )}
                 . Don&apos;t rename them.
@@ -242,10 +262,35 @@ export function PublishStep({ form }: { form: Form }) {
           . A yellow dot means it&apos;s still working, and a green tick means it&apos;s ready. If you switched the website on last, do step {files.length > 0 || hasCv ? 5 : 4} again.
         </Help>
         <Help q="There's a red cross on the progress page">Part of the text went missing. Do step {files.length > 0 || hasCv ? 5 : 4} again, and make sure all the old text is selected before you paste.</Help>
+        <Help q="I picked a new template and now there's a red cross">
+          Your copy is older than that template. On GitHub, open your copy, tap <strong>Actions</strong>, then <strong>Update template</strong>, then <strong>Run workflow</strong>. Your details and pictures stay.
+        </Help>
         <Help q="I want to change something later">Come back to this page on the same device, make your change, and do step {files.length > 0 || hasCv ? 5 : 4} again. New pictures need sending first.</Help>
       </section>
     </div>
   );
+}
+
+const fileName = (path: string) => {
+  try {
+    return decodeURIComponent(path.slice(1));
+  } catch {
+    return path.slice(1);
+  }
+};
+
+/** What visitors would miss, most important first. Each one links to the step that fixes it. */
+function missing({ content: c, preset, sections }: Form["state"]): { text: string; step: number }[] {
+  const pictures = c.projects.items.filter((x) => x.image || x.video?.poster).length;
+  return [
+    !c.projects.items.some((x) => x.title.trim()) && sections.projects && { text: "Add a project. It's what most visitors look for.", step: 2 },
+    !c.contact.email?.trim() && !c.contact.phone?.trim() && !c.contact.formEndpoint?.trim() && { text: "Add an email, so people can reach you.", step: 1 },
+    !c.profile.avatar && { text: "Add a photo of yourself.", step: 1 },
+    preset === "studio" && pictures > 0 && pictures < 3 && { text: "Studio looks best with at least three project pictures.", step: 2 },
+    preset === "studio" && !pictures && { text: "Studio needs project pictures for its opening screen.", step: 2 },
+    preset === "kinetic" && c.profile.name.trim().split(/\s+/).length > 3 && { text: "Kinetic looks best with a name of one to three words.", step: 1 },
+    !c.services.items.length && !c.skills.groups.some((g) => g.skills.length) && { text: "Say what people can hire you for, under Services or Skills.", step: 3 },
+  ].filter((x): x is { text: string; step: number } => Boolean(x));
 }
 
 interface Ticks {

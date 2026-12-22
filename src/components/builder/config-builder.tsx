@@ -26,9 +26,15 @@ const PREVIEW = "/builder/preview/";
 
 const untouched = (s: BuilderState) => JSON.stringify(cleanContent(s.content)) === JSON.stringify(cleanContent(coerceContent({}, s.preset)));
 
+/** How many jobs, projects, links and so on there are. Fewer than before means something was removed. */
+const countEntries = ({ content: c }: BuilderState) =>
+  [c.services.items, c.experience.items, c.education.items, c.projects.items, c.certifications.items, c.testimonials.items, c.skills.groups, c.socials, c.about.highlights ?? []].reduce((n, list) => n + list.length, 0);
+
 /** Switch template. Once someone has typed something, only the look changes. */
 function withTemplate(s: BuilderState, name: PresetName): BuilderState {
-  const site = { ...s.site, theme: PRESET_META[name].theme };
+  // Each template suggests a color, but one the person picked stays.
+  const suggested = s.site.theme === PRESET_META[s.preset].theme;
+  const site = suggested ? { ...s.site, theme: PRESET_META[name].theme } : s.site;
   if (untouched(s)) return { ...stateFromPreset(name, site), sections: s.sections, ...(s.sectionOrder && { sectionOrder: s.sectionOrder }) };
   const next = structuredClone({ ...s, preset: name, site });
   next.content.projects.layout = PRESETS[name].projects.layout;
@@ -41,6 +47,7 @@ export function ConfigBuilder() {
   const [loaded, setLoaded] = useState(false);
   const [step, setStep] = useState(0);
   const [notice, setNotice] = useState("");
+  const [undo, setUndo] = useState<BuilderState | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [previewing, setPreviewing] = useState(false);
@@ -67,14 +74,25 @@ export function ConfigBuilder() {
     return () => clearTimeout(id);
   }, [state, loaded]);
 
-  const edit: Form["edit"] = (change) =>
-    setState((s) => {
-      const next = structuredClone(s);
-      change(next);
-      return next;
-    });
+  // The newest state, so two quick edits in a row build on each other.
+  const latest = useRef(state);
+  useEffect(() => {
+    latest.current = state;
+  }, [state]);
+
+  const replace = (next: BuilderState, undoable?: boolean) => {
+    setUndo(undoable ? latest.current : null);
+    latest.current = next;
+    setState(next);
+  };
+  const edit: Form["edit"] = (change) => {
+    const next = structuredClone(latest.current);
+    change(next);
+    replace(next, countEntries(next) < countEntries(latest.current));
+  };
 
   const form: Form = {
+    goTo: (to) => go(to),
     state,
     edit,
     setContent: (key, value) => edit((d) => void (d.content[key] = value)),
@@ -89,6 +107,7 @@ export function ConfigBuilder() {
   };
 
   const go = (to: number) => {
+    setUndo(null);
     setStep(to);
     save(PLACE_KEY, JSON.stringify({ ...loadPlace(), step: to }));
     setNotice("");
@@ -108,7 +127,7 @@ export function ConfigBuilder() {
     if (!window.confirm("Clear everything you typed and start again?")) return;
     clearSaved();
     setPhotos({});
-    setState(stateFromPreset(state.preset, { ...stateFromPreset(state.preset).site, theme: PRESET_META[state.preset].theme }));
+    replace(stateFromPreset(state.preset, { ...stateFromPreset(state.preset).site, theme: PRESET_META[state.preset].theme }), true);
     setNotice("Everything is back to the samples.");
   };
 
@@ -117,8 +136,7 @@ export function ConfigBuilder() {
     <div>
       <div className="wrap grid gap-x-14 pb-16 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
       <div className="min-w-0">
-        <h1 className="font-semibold">Make your portfolio</h1>
-        <nav aria-label="Steps" className="mt-3">
+        <nav aria-label="Steps">
           <ol className="grid grid-cols-5 gap-1.5">
             {STEPS.map((s, i) => (
               <li key={s.name}>
@@ -147,11 +165,11 @@ export function ConfigBuilder() {
         <form aria-label={current.title} onSubmit={(e) => e.preventDefault()}>
           {step === 0 && (
             <>
-              <TemplateStep form={form} onPick={(name) => setState((s) => withTemplate(s, name))} />
+              <TemplateStep form={form} onPick={(name) => replace(withTemplate(latest.current, name))} />
               <div className="mt-12 grid gap-3">
                 <ImportBox
                   onImport={(next) => {
-                    setState(next);
+                    replace(next, true);
                     setNotice("Loaded your file. Sections it didn't have were filled with samples.");
                   }}
                 />
@@ -182,6 +200,18 @@ export function ConfigBuilder() {
       </div>
 
       <div className="sticky bottom-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom)]">
+        <div role="status">
+          {undo && (
+            <div className="bg-foreground text-background">
+              <p className="wrap flex min-h-12 items-center justify-between gap-4 text-sm">
+                Removed.
+                <button type="button" className="min-h-11 cursor-pointer px-2 font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-background" onClick={() => replace(undo)}>
+                  Undo
+                </button>
+              </p>
+            </div>
+          )}
+        </div>
         <div className="wrap flex items-center gap-2 py-3">
           <button type="button" className={cn(smallButton, "min-h-11", step === 0 && "invisible")} onClick={() => go(step - 1)}>
             <ArrowLeft className="size-4" aria-hidden="true" /> Back

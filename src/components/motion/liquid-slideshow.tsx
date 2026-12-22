@@ -44,24 +44,27 @@ void main(){
 }`;
 
 /** Loads a picture so WebGL may read it. Rejects when another website doesn't allow that. */
-function load(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = reject;
-    img.src = src;
-  });
+async function load(src: string) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src = src;
+  await img.decode(); // decoding happens off the main thread, so scrolling stays smooth
+  return img;
 }
 
+/** Wait until the browser has nothing more important to do. */
+const idle = () => new Promise<void>((resolve) => ("requestIdleCallback" in window ? requestIdleCallback(() => resolve(), { timeout: 1500 }) : setTimeout(resolve, 200)));
+
 interface Stage {
+  add: (index: number, img: HTMLImageElement) => void;
+  has: (index: number) => boolean;
   show: (index: number) => void;
   melt: (from: number, to: number) => void;
   poke: (x: number, y: number, dx: number, dy: number) => void;
   destroy: () => void;
 }
 
-function createStage(canvas: HTMLCanvasElement, images: HTMLImageElement[]): Stage | null {
+function createStage(canvas: HTMLCanvasElement): Stage | null {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
   if (!gl) return null;
   const compile = (type: number, source: string) => {
@@ -83,8 +86,10 @@ function createStage(canvas: HTMLCanvasElement, images: HTMLImageElement[]): Sta
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
 
-  const textures = images.map((img) => {
-    const texture = gl.createTexture();
+  const textures: { texture: WebGLTexture; width: number; height: number }[] = [];
+  const add = (index: number, img: HTMLImageElement) => {
+    const texture = gl.createTexture()!;
+    gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     for (const [key, value] of [
       [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
@@ -92,8 +97,8 @@ function createStage(canvas: HTMLCanvasElement, images: HTMLImageElement[]): Sta
       [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
     ] as const) gl.texParameteri(gl.TEXTURE_2D, key, value);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-    return texture;
-  });
+    textures[index] = { texture, width: img.naturalWidth, height: img.naturalHeight };
+  };
   const at = (name: string) => gl.getUniformLocation(program, name);
   const u = { a: at("a"), b: at("b"), size: at("size"), sizeA: at("sizeA"), sizeB: at("sizeB"), mouse: at("mouse"), push: at("push"), t: at("t") };
   gl.uniform1i(u.a, 0);
@@ -108,11 +113,13 @@ function createStage(canvas: HTMLCanvasElement, images: HTMLImageElement[]): Sta
 
   const bind = (unit: number, index: number) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
-    gl.bindTexture(gl.TEXTURE_2D, textures[index]!);
-    gl.uniform2f(unit ? u.sizeB : u.sizeA, images[index]!.naturalWidth, images[index]!.naturalHeight);
+    const { texture, width, height } = textures[index]!;
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform2f(unit ? u.sizeB : u.sizeA, width, height);
   };
   const draw = (now: number) => {
     frame = 0;
+    if (!textures[from] || !textures[to]) return;
     const x = started ? Math.min(1, (now - started) / MELT) : 1;
     const t = x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
     bind(0, from);
@@ -143,6 +150,8 @@ function createStage(canvas: HTMLCanvasElement, images: HTMLImageElement[]): Sta
   resize();
 
   return {
+    add,
+    has: (index) => Boolean(textures[index]),
     show(index) {
       from = to = index;
       started = 0;
@@ -164,7 +173,7 @@ function createStage(canvas: HTMLCanvasElement, images: HTMLImageElement[]): Sta
     destroy() {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      textures.forEach((t) => gl.deleteTexture(t));
+      textures.forEach((t) => gl.deleteTexture(t.texture));
       gl.deleteProgram(program);
     },
   };
@@ -190,8 +199,12 @@ export function LiquidSlideshow({ slides }: { slides: Slide[] }) {
     if (next === from) return;
     current.current = next;
     setIndex(next);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) stage.current?.show(next);
-    else stage.current?.melt(from, next);
+    const s = stage.current;
+    const painted = Boolean(s?.has(next));
+    setReady(painted); // until a picture is ready for WebGL, the plain one shows
+    if (!s || !painted) return;
+    if (!s.has(from) || matchMedia("(prefers-reduced-motion: reduce)").matches) s.show(next);
+    else s.melt(from, next);
   }, []);
 
   useEffect(() => {
@@ -199,14 +212,25 @@ export function LiquidSlideshow({ slides }: { slides: Slide[] }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setAwake(true);
     if (slides.length > 1) setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-    Promise.all(slides.map((s) => load(withBase(s.src))))
-      .then((images) => {
-        if (cancelled || !canvas.current) return;
-        stage.current = createStage(canvas.current, images);
-        stage.current?.show(current.current);
-        if (stage.current) setReady(true);
-      })
-      .catch(() => {}); // the plain pictures underneath keep working
+    void (async () => {
+      await idle();
+      for (const [i, slide] of slides.entries()) {
+        try {
+          const img = await load(withBase(slide.src));
+          await idle();
+          if (cancelled || !canvas.current) return;
+          stage.current ??= createStage(canvas.current);
+          if (!stage.current) return;
+          stage.current.add(i, img);
+          if (i === current.current) {
+            stage.current.show(i);
+            setReady(true);
+          }
+        } catch {
+          /* the plain picture underneath keeps working */
+        }
+      }
+    })();
     const observer = new IntersectionObserver(([entry]) => (visible.current = entry!.isIntersecting));
     if (root.current) observer.observe(root.current);
     return () => {

@@ -67,6 +67,8 @@ Stay on the last page of the form. It has a button for every step below, and you
 
 To change something later, open the form on the same device, make the change, and do step 5 again.
 
+To get new templates and fixes, open your copy on GitHub and tap **Actions → Update template → Run workflow**. Your details, posts and pictures stay as they are.
+
 ### If you get stuck
 
 | Problem | What to do |
@@ -199,7 +201,7 @@ This project started as a fork of [dillionverma/portfolio](https://github.com/di
 | Reliability | Contact section crashed if the X link was removed; blog crash without posts | Every section handles missing data; blog can be turned off |
 | Tests | None | Lint, typecheck, unit tests, and browser tests (accessibility scan, broken links, phone layout) on both the Vercel-style and GitHub Pages builds in CI |
 
-Lighthouse (mobile, run locally on the same machine): **Performance 73 → 92, Accessibility 82 → 100, Best Practices 96 → 100, SEO 100 → 100.**
+Lighthouse on the live demo (simulated phone): **Performance 95, Accessibility 100, Best Practices 100, SEO 100** for the default template. The animated ones do more work, so their performance varies more from phone to phone.
 
 Open issues from the original repo that this version addresses: broken LICENSE link (#19), unused icons (#21), unused `location` fields (#23), work links not used (#22), inconsistent new-tab behaviour for social links (#26), crash without a blog (#4), missing environment variable docs (#30), and optional Google Analytics (#28).
 

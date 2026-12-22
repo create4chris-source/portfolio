@@ -25,6 +25,18 @@ test.describe("Studio", () => {
     await expect(now).toHaveAttribute("alt", "Preview of Blue Rooms");
   });
 
+  test("project pictures zoom out as they arrive", async ({ page }) => {
+    await open(page, "studio");
+    const picture = page.locator(".stack-picture > img").first();
+    const { top } = await place(page, ".stack-picture >> nth=0");
+    const scale = () => picture.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    await scrollTo(page, top - page.viewportSize()!.height + 20);
+    const early = await scale();
+    await scrollTo(page, top - 100);
+    expect(early).toBeGreaterThan(1.2);
+    expect(await scale()).toBeCloseTo(1, 1);
+  });
+
   test("the headline is on the first screen", async ({ page }) => {
     await open(page, "studio");
     const { top, height } = await place(page, "#hero-heading");
@@ -76,6 +88,26 @@ test.describe("Kinetic", () => {
     expect(last.y + last.height).toBeLessThanOrEqual(view.height);
   });
 
+  test("skills slide in, then rest where every word can be read", async ({ page }) => {
+    await open(page, "kinetic");
+    for (const row of await page.locator(".slide-row").all()) {
+      const { top, height } = await row.evaluate((el) => ({ top: el.getBoundingClientRect().top + scrollY, height: (el as HTMLElement).offsetHeight }));
+      const view = page.viewportSize()!;
+      const shift = () => row.locator("li").first().evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+      await scrollTo(page, top - view.height + 10);
+      const before = await shift();
+      await scrollTo(page, top - view.height * 0.35);
+      expect(Math.abs(before), "moves at first").toBeGreaterThan(40);
+      expect(await shift(), "then stands still").toBe(0);
+      for (const li of await row.locator("li").all()) {
+        const b = (await li.boundingBox())!;
+        expect(b.x).toBeGreaterThanOrEqual(0);
+        expect(b.x + b.width).toBeLessThanOrEqual(view.width);
+      }
+      expect(height).toBeGreaterThan(0);
+    }
+  });
+
   test("tabbing to a project brings it into view", async ({ page, isMobile }) => {
     test.skip(isMobile, "keyboard");
     await open(page, "kinetic");
@@ -123,7 +155,7 @@ for (const slug of ["studio", "kinetic"]) {
       const tops = await page.locator(".stack-item").evaluateAll((l) => l.map((x) => getComputedStyle(x).position));
       expect(new Set(tops)).toEqual(new Set(["static"]));
     } else {
-      await expect(page.locator(".ticker-list[aria-hidden]").first()).toBeHidden();
+      expect(await page.locator(".slide-row li").last().evaluate((el) => getComputedStyle(el).transform)).toBe("none");
       expect(await page.locator(".rail-view").evaluate((v) => getComputedStyle(v).overflowX)).toBe("auto");
     }
   });

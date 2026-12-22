@@ -79,9 +79,9 @@ export function StudioProjects({ p }: { p: ResolvedPortfolio }) {
             const hasPicture = Boolean(project.video || project.image);
             return (
               <li key={`${project.title}-${i}`} className="stack-item" style={{ "--i": i } as React.CSSProperties}>
-                <article className={cn("stack-card grid overflow-hidden rounded-xl bg-accent text-accent-foreground", hasPicture && "sm:min-h-[calc(100svh-8rem)] sm:grid-rows-[minmax(16rem,1fr)_auto]")}>
+                <article className={cn("stack-card grid overflow-clip rounded-xl bg-accent text-accent-foreground", hasPicture && "sm:min-h-[calc(100svh-8rem)] sm:grid-rows-[minmax(16rem,1fr)_auto]")}>
                   {hasPicture && (
-                    <div className="stack-picture relative aspect-4/5 max-h-[58svh] w-full overflow-hidden bg-muted sm:aspect-auto sm:max-h-none">
+                    <div className="stack-picture relative aspect-4/5 max-h-[58svh] w-full overflow-clip bg-muted sm:aspect-auto sm:max-h-none">
                       {project.video && !project.image ? (
                         <VideoEmbed video={project.video} variant="cover" className="aspect-auto! absolute inset-0 h-full" />
                       ) : (

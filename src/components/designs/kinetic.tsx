@@ -81,32 +81,29 @@ export function KineticProjects({ p }: { p: ResolvedPortfolio }) {
   );
 }
 
-/** Kinetic: skills in huge type, alternate rows sliding in opposite directions. */
+/** Kinetic: skills in huge type that slide in from alternating sides. */
 export function KineticSkills({ p }: { p: ResolvedPortfolio }) {
   const groups = p.skills.groups.filter((g) => g.skills.length > 0);
   return (
-    <section id="skills" aria-labelledby="skills-heading" className="overflow-hidden pt-20 sm:pt-28">
-      <h2 id="skills-heading" className="display wrap text-3xl">
-        {p.skills.title ?? "Skills"}
-      </h2>
-      <div className="mt-8 space-y-8 sm:space-y-10">
-        {groups.map((g, i) => (
-          <div key={`${g.name ?? ""}-${i}`}>
-            {g.name && <h3 className="wrap mb-1 text-muted-foreground">{g.name}</h3>}
-            <div className="ticker" data-reverse={i % 2 === 1 || undefined}>
-              {/* The copies only fill the row while it moves. */}
-              {[0, 1, 2].map((copy) => (
-                <ul key={copy} aria-hidden={copy > 0 || undefined} className="ticker-list">
-                  {g.skills.map((s, j) => (
-                    <li key={`${s}-${j}`} className="display whitespace-nowrap text-[clamp(2.5rem,7.5vw,5.5rem)] leading-[1.15]">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-              ))}
+    <section id="skills" aria-labelledby="skills-heading" className="slide-rows pt-20 sm:pt-28">
+      <div className="wrap">
+        <h2 id="skills-heading" className="display text-3xl">
+          {p.skills.title ?? "Skills"}
+        </h2>
+        <div className="mt-8 space-y-10">
+          {groups.map((g, i) => (
+            <div key={`${g.name ?? ""}-${i}`}>
+              {g.name && <h3 className="mb-1 text-muted-foreground">{g.name}</h3>}
+              <ul className="slide-row flex flex-wrap gap-x-[0.45em] text-[clamp(2.25rem,7vw,5rem)]" data-reverse={i % 2 === 1 || undefined}>
+                {g.skills.map((s, j) => (
+                  <li key={`${s}-${j}`} className="display max-w-full leading-[1.15]" style={{ "--i": j } as React.CSSProperties}>
+                    {s}
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -9,4 +9,6 @@ export interface Form {
   setContent: <K extends keyof PortfolioContent>(key: K, value: PortfolioContent[K]) => void;
   photos: Photos;
   addPhoto: (path: string, data: string) => void;
+  /** Open another step, counted from 0. */
+  goTo: (step: number) => void;
 }

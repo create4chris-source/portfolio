@@ -314,14 +314,9 @@ html {
   flex: none;
   scroll-snap-align: center;
 }
-.ticker-list {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.45em;
-  padding-inline: 1.25rem;
-}
-.ticker-list[aria-hidden] {
-  display: none;
+/* Words that slide in need the page's own scrolling. "clip" keeps it; "hidden" would cut it off. */
+.slide-rows {
+  overflow-x: clip;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -329,7 +324,7 @@ html {
     /* Studio: words of the introduction light up one after the other. */
     @keyframes light-up {
       from {
-        opacity: 0.3;
+        opacity: 0.55;
       }
     }
     .light-up {
@@ -365,10 +360,13 @@ html {
         filter: brightness(0.6);
       }
     }
+    .stack-picture {
+      view-timeline: --picture block;
+    }
     .stack-picture > img {
       animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 55%;
+      animation-timeline: --picture;
+      animation-range: entry 0% entry 100%;
     }
     @keyframes settle {
       from {
@@ -416,30 +414,22 @@ html {
       }
     }
 
-    /* Kinetic: skills slide by one full list, so every word passes the middle. */
-    .ticker {
-      display: flex;
-      width: max-content;
-      animation: tick linear both;
-      animation-timeline: view();
+    /* Kinetic: skills slide in from the side one after the other, then rest in full view. */
+    .slide-row {
+      view-timeline: --row block;
     }
-    .ticker[data-reverse] {
-      animation-direction: reverse;
+    .slide-row > li {
+      --from: calc(35vw + var(--i) * 22vw);
+      animation: slide-in linear both;
+      animation-timeline: --row;
+      animation-range: entry 0% cover calc(24% + min(var(--i), 6) * 2.5%);
     }
-    .ticker-list,
-    .ticker-list[aria-hidden] {
-      display: flex;
-      flex-wrap: nowrap;
-      padding-inline: 0 0;
-      font-size: clamp(2.5rem, 7.5vw, 5.5rem);
-      padding-right: 0.45em;
+    .slide-row[data-reverse] > li {
+      --from: calc(-35vw - var(--i) * 22vw);
     }
-    @keyframes tick {
+    @keyframes slide-in {
       from {
-        transform: translateX(0);
-      }
-      to {
-        transform: translateX(-33.333%);
+        transform: translateX(var(--from));
       }
     }
 

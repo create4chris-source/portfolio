@@ -20,8 +20,8 @@ export function Footer({ p }: { p: ResolvedPortfolio }) {
               Make your own portfolio
             </a>
           )}
-          <a href="https://github.com/create4chris-source/portfolio" target="_blank" rel="noopener noreferrer" className={link}>
-            Get this template
+          <a href="https://create4chris-source.github.io/portfolio/" target="_blank" rel="noopener noreferrer" className={link}>
+            Make one like this
           </a>
         </p>
       </div>

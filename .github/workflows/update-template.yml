@@ -1,0 +1,41 @@
+# Brings your copy up to date with the newest version of the template.
+#
+# How to use it: Actions tab -> Update template -> Run workflow.
+# It never touches your details (portfolio.config.ts), your posts (content/) or
+# the pictures and files you uploaded to public/. If you changed the code in
+# src/ yourself, those changes are replaced; the old version stays in History.
+name: Update template
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  update:
+    # The template itself has nothing to update from.
+    if: github.repository != 'create4chris-source/portfolio'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the newest template
+        run: bash scripts/update-template.sh https://github.com/create4chris-source/portfolio
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that your site still builds
+        run: pnpm install --frozen-lockfile && pnpm typecheck
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --cached --quiet; then
+            echo "::notice::You already have the newest version."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Update to the newest template"
+          git push
+          gh workflow run pages.yml

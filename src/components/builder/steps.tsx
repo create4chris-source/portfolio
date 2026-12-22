@@ -6,7 +6,7 @@ import { PhotoField } from "@/components/builder/photo-field";
 import { SOCIAL_LABELS } from "@/components/icons";
 import { findSampleSections, removeSamples } from "@/lib/config/samples";
 import { SERVICE_ICONS, SOCIAL_ICONS, type ContentKey, type ListSection, type SectionId } from "@/lib/config/types";
-import { Eraser } from "lucide-react";
+import { Eraser, FileText } from "lucide-react";
 
 const socialOptions = SOCIAL_ICONS.map((i) => ({ value: i, label: SOCIAL_LABELS[i] }));
 const serviceOptions = [{ value: "", label: "No icon" }, ...SERVICE_ICONS.map((i) => ({ value: i, label: i }))] as const;
@@ -281,14 +281,7 @@ export function MoreStep({ form }: { form: Form }) {
         />
       </Group>
       <Group title="CV or résumé">
-        <TextField
-          label="CV file"
-          type="url"
-          placeholder="/cv.pdf"
-          hint='Name your PDF cv.pdf and write "/cv.pdf" here. The last step shows where to upload it. Empty = no download button.'
-          value={c.profile.cv?.url}
-          onChange={(v) => edit((d) => void (d.content.profile.cv = { ...d.content.profile.cv, url: v }))}
-        />
+        <CvField value={c.profile.cv?.url} onChange={(url) => edit((d) => void (d.content.profile.cv = url ? { ...d.content.profile.cv, url } : undefined))} />
         <TextField label="CV button text" placeholder="Download CV" value={c.profile.cv?.label} onChange={(v) => edit((d) => void (d.content.profile.cv = { url: d.content.profile.cv?.url ?? "", label: v }))} />
       </Group>
       <Group title="Top of the page: buttons and video">
@@ -356,6 +349,37 @@ export function MoreStep({ form }: { form: Form }) {
         <TextField label="Google Analytics ID" placeholder="G-XXXXXXXXXX" hint="Optional. Leave empty for no analytics." value={state.site.googleAnalyticsId} onChange={(v) => edit((d) => void (d.site.googleAnalyticsId = v))} />
         <TextField label="Initials (for the browser tab icon)" placeholder="CE" value={c.profile.initials} onChange={(v) => edit((d) => void (d.content.profile.initials = v))} />
       </Group>
+    </div>
+  );
+}
+
+/** Only the file's name is needed here. The file itself is uploaded in the last step. */
+function CvField({ value, onChange }: { value?: string; onChange: (url: string) => void }) {
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className={`${smallButton} cursor-pointer has-focus-visible:ring-2 has-focus-visible:ring-ring`}>
+          <FileText className="size-4" aria-hidden="true" /> {value ? "Change CV" : "Choose CV"}
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            aria-label="Choose your CV (PDF)"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onChange(`/${encodeURIComponent(file.name)}`);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        {value && (
+          <button type="button" className={smallButton} onClick={() => onChange("")}>
+            Remove CV
+          </button>
+        )}
+      </div>
+      <p className="text-sm text-muted-foreground">{value ? "The last step shows where to upload this file." : "A PDF works best. Without one there's no download button."}</p>
+      <TextField label="CV file name or link" type="url" placeholder="/cv.pdf" value={value} onChange={onChange} />
     </div>
   );
 }

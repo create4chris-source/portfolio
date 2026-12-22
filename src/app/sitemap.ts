@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
   if (portfolio.site.showPresetSwitcher) {
+    entries.push({ url: pageUrl("/builder"), priority: 0.9 });
     for (const m of Object.values(PRESET_META)) entries.push({ url: pageUrl(`/presets/${m.slug}`), priority: 0.5 });
   }
   return entries;

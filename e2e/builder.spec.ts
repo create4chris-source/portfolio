@@ -165,6 +165,43 @@ test("progress is saved, and old forms get the new sample name", async ({ page }
   await expect(page.getByLabel("Full name")).toHaveValue("Christian Example");
 });
 
+test("something removed by accident can be brought back", async ({ page }) => {
+  await step(page, "Work");
+  await page.getByLabel("Project name").first().fill("Precious");
+  await page.getByRole("button", { name: "Remove project 1" }).click();
+  await expect(page.getByLabel("Project name").first()).not.toHaveValue("Precious");
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByLabel("Project name").first()).toHaveValue("Precious");
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+
+  // Undo must never throw away something typed after the removal.
+  await page.getByRole("button", { name: "Remove project 2" }).click();
+  await page.getByLabel("Project name").first().fill("Precious, renamed");
+  await expect(page.getByRole("button", { name: "Undo" })).toHaveCount(0);
+});
+
+test("a color you picked survives switching template", async ({ page }) => {
+  await choose(page, "Orchid");
+  await choose(page, "Kinetic");
+  await expect(page.getByRole("radio", { name: /^Orchid/ })).toBeChecked();
+});
+
+test("the last step says what is missing and takes you there", async ({ page }) => {
+  await step(page, "Publish");
+  await page.getByRole("button", { name: "Remove all sample content" }).click();
+  await page.getByRole("button", { name: /^Fix: Add a project/ }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Show your work" })).toBeVisible();
+});
+
+test("choosing a CV fills in its name and the upload step asks for it", async ({ page }) => {
+  await step(page, "More");
+  await group(page, "CV or résumé");
+  await page.getByLabel("Choose your CV (PDF)").setInputFiles({ name: "My CV 2026.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await expect(page.getByLabel("CV file name or link")).toHaveValue("/My%20CV%202026.pdf");
+  await step(page, "Publish");
+  await expect(page.getByText("My CV 2026.pdf")).toBeVisible();
+});
+
 test("after a reload you are back on the same step, with your ticks", async ({ page }) => {
   await step(page, "Publish");
   await page.getByLabel("Done: Make your copy").check();
